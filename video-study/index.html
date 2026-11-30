@@ -240,7 +240,11 @@ function renderScreen(){
       el("p",{class:"lbl"},t("scene")), el("p",{class:"prompt"},scene.prompt[lang]||scene.prompt.en))));
   const mk=(side,id)=>{ const v=el("video",{src:"media/"+id+".mp4",muted:true,playsinline:true,preload:"auto"}); v.muted=true;
     const seen=el("span",{class:"seen"},t("watched")); seen.style.display=st.seen[side]?"":"none";
-    v.addEventListener("ended",()=>{ st.seen[side]=true; seen.style.display=""; update(); });
+    // "ended" is not always fired (e.g. autoplay in a background tab), so also accept reaching the last frames.
+    const mark=()=>{ if(st.seen[side]) return; st.seen[side]=true; seen.style.display=""; update(); };
+    v.addEventListener("ended",mark);
+    v.addEventListener("timeupdate",()=>{ if(v.duration && v.currentTime>=v.duration-0.15) mark(); });
+    v.addEventListener("pause",()=>{ if(v.duration && v.currentTime>=v.duration-0.15) mark(); });
     return {v, box:el("div",{class:"vbox"},v,el("span",{class:"tag"},side),seen)}; };
   const A=mk("A",sc.left), B=mk("B",sc.right);
   const playBoth=()=>{ for(const x of [A.v,B.v]){ x.pause(); x.currentTime=0; } Promise.all([A.v.play(),B.v.play()]).catch(()=>{}); };
