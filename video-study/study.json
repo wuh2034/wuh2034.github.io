@@ -1,0 +1,105 @@
+{
+ "version": "demo-2026-11-30",
+ "session_size": 6,
+ "checks": 1,
+ "actions": {
+  "W": {
+   "en": "Move forward: the main subject moves forward along its own heading (the subject moves, not the camera).",
+   "zh": "前进：画面中的主体沿自身朝向向前移动（是主体在动，不是镜头在动）。"
+  }
+ },
+ "scenes": [
+  {
+   "id": "s01",
+   "frame": "media/f5e5188e16d.jpg",
+   "action": "W",
+   "prompt": {
+    "en": "A third-person composition features a plain white airport electric cart with a driver in a white shirt, empty cream bench seats and small black tires on glossy terminal tiles. A long line of polished silver stanchions on round bases spans the spacious hall, with dark fabric belts between the posts at waist height. Sunny daylight enters through tall glass windows overlooking an apron with parked airplanes. Rows of seats and potted plants line the sides, and window reflections are visible on the polished floor.",
+    "zh": "第三人称构图：一辆纯白色机场电动车，司机穿白衬衫，奶油色长椅座位空着，黑色小轮子停在光亮的航站楼地砖上。一长排抛光的银色隔离柱立在圆形底座上，横跨宽敞的大厅，柱间在腰部高度拉着深色布带。阳光透过高大的玻璃窗照进来，窗外是停着飞机的停机坪。两侧有成排座椅和盆栽，光亮的地面上映着窗户的倒影。"
+   }
+  },
+  {
+   "id": "s02",
+   "frame": "media/fb9b07cfcc8.jpg",
+   "action": "W",
+   "prompt": {
+    "en": "A low third-person view from behind at knee height. A compact white quadruped robot dog has black joints, four jointed legs and rubber feet. A large slouchy beanbag chair has soft gray woven-fabric covering and is wider and taller than the robot. The apartment living room includes glossy hardwood floorboards, a cream sofa, a rug, a wooden cabinet and potted plants. A tall book-filled bookshelf, a glowing floor lamp, a framed picture and sheer curtains over a glass door furnish the background. Warm afternoon sunlight forms long bright patches on the floor.",
+    "zh": "从后方膝盖高度的低机位第三人称视角。一只小巧的白色四足机器狗，黑色关节，四条带关节的腿和橡胶脚掌。一个松软的大号懒人沙发，覆着灰色编织布面，比机器狗更宽更高。公寓客厅有光亮的实木地板、奶油色沙发、地毯、木柜和盆栽。背景是摆满书的高书架、亮着的落地灯、一幅装框的画，以及挂着薄纱窗帘的玻璃门。午后暖阳在地板上投下长长的亮斑。"
+   }
+  },
+  {
+   "id": "s03",
+   "frame": "media/f62e833f72d.jpg",
+   "action": "W",
+   "prompt": {
+    "en": "A waist-height third-person view from behind shows a jogger with a brown ponytail, gray sports top, black shorts and running shoes, centered on firm, glistening wet sand. A long, weathered driftwood log, pale gray and cracked, lies on the sand at shin height and is much wider than the jogger. The broad ocean beach has a foamy waterline on the right, with a dark forested headland and rocky islets on the left horizon. At sunrise, the low orange sun casts a golden reflection across the sea and wet sand.",
+    "zh": "从后方腰部高度的第三人称视角：一位扎棕色马尾、穿灰色运动上衣、黑色短裤和跑鞋的慢跑者，位于画面中央，站在紧实、湿亮的沙滩上。一根长长的、饱经风化的浮木横躺在沙滩上，灰白开裂，高度齐小腿，比慢跑者宽得多。宽阔的海滩右侧是泛着泡沫的水线，左侧地平线上是深色的林木岬角和礁石小岛。日出时分，低垂的橙色太阳在海面和湿沙上映出金色倒影。"
+   }
+  },
+  {
+   "id": "s04",
+   "frame": "media/fab85c99d3b.jpg",
+   "action": "W",
+   "prompt": {
+    "en": "A very low third-person view from behind near floor level. A red remote-controlled rock crawler has a black roll cage, red coil-over shocks, long-travel suspension and four oversized knobby black tires. Six empty plain brown cardboard boxes form a wall in two rows of three, much wider than the crawler and about twice its height. The sunny living room has glossy hardwood floorboards, a gray sofa with mustard and patterned cushions, a woven rug, potted plants and a wooden cabinet. Warm afternoon sunlight through tall windows casts long shadows and bright floor patches.",
+    "zh": "从后方贴近地面的极低机位第三人称视角。一辆红色遥控攀爬车，黑色防滚架，红色螺旋避震，长行程悬挂，四个超大的黑色越野胎。六个空的棕色纸箱分两排、每排三个，垒成一堵墙，比攀爬车宽得多，约有它两倍高。阳光充足的客厅有光亮的实木地板、配芥末黄和花纹靠垫的灰色沙发、编织地毯、盆栽和木柜。午后暖阳从高窗照进来，投下长长的影子和明亮的光斑。"
+   }
+  },
+  {
+   "id": "s05",
+   "frame": "media/f7bc1b2014d.jpg",
+   "action": "W",
+   "prompt": {
+    "en": "A third-person composition features a small child with curly brown hair wearing a cream knit sweater in a plain blue battery-powered ride-on car with small black wheels and a little steering wheel. A wide pile of gift boxes wrapped in red, green and gold paper with ribbons spans the wooden floor and is taller than the car. A Christmas tree with glowing lights is behind the gifts, with a fireplace on the left and a cushioned sofa on the right. A patterned rug and an armchair furnish the cozy living room in warm evening light.",
+    "zh": "第三人称构图：一个棕色卷发、穿奶油色针织毛衣的小孩，坐在一辆纯蓝色电动儿童车里，车有黑色小轮子和小方向盘。一大堆用红、绿、金色包装纸和丝带包好的礼物盒铺在木地板上，比儿童车还高。礼物后面是一棵亮着彩灯的圣诞树，左边是壁炉，右边是带软垫的沙发。花纹地毯和一把扶手椅点缀着温馨的客厅，傍晚的光线温暖。"
+   }
+  },
+  {
+   "id": "s06",
+   "frame": "media/f7caef3aba7.jpg",
+   "action": "W",
+   "prompt": {
+    "en": "A chest-height third-person view from behind shows the whole white humanoid robot with black joints and a round white head, centered on a smooth pale green gym floor. A large, knee-high crash mat covered in glossy blue vinyl is much wider than the robot. Wooden wall bars line the right wall, stacked mats occupy the left, and additional blue mats and wooden vaulting boxes furnish the far wall. Soft, even light fills the bright training gym.",
+    "zh": "从后方胸部高度的第三人称视角，完整拍到一个白色人形机器人，黑色关节，白色圆头，位于平滑的浅绿色体操馆地面中央。一张齐膝高的大型保护垫，表面是光亮的蓝色人造革，比机器人宽得多。右墙是木制肋木架，左侧堆着垫子，远处墙边还有更多蓝色垫子和木制跳箱。明亮的训练馆里光线柔和均匀。"
+   }
+  }
+ ],
+ "pairs": [
+  {
+   "id": "p01a",
+   "scene": "s01",
+   "x": "ve872e31a93",
+   "y": "ve1f689e6af"
+  },
+  {
+   "id": "p02a",
+   "scene": "s02",
+   "x": "v35e847dab6",
+   "y": "vbad7979db7"
+  },
+  {
+   "id": "p03a",
+   "scene": "s03",
+   "x": "v5ef6a44a8e",
+   "y": "v4467fe8d8f"
+  },
+  {
+   "id": "p04a",
+   "scene": "s04",
+   "x": "va966e4d0b4",
+   "y": "v91a206d257"
+  },
+  {
+   "id": "p05a",
+   "scene": "s05",
+   "x": "v69310b83c3",
+   "y": "va3a6435fec"
+  },
+  {
+   "id": "p06a",
+   "scene": "s06",
+   "x": "v8285c8f894",
+   "y": "v69ef4f4ba8"
+  }
+ ]
+}

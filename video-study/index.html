@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Video Comparison Study</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e2e2e0;--accent:#2f5fd0;--accent-ink:#fff;--sel:#e8eefc;--warn:#9a5b00}
+@media (prefers-color-scheme:dark){:root{--bg:#17171a;--card:#212125;--ink:#ececef;--muted:#9a9aa2;--line:#34343a;--accent:#6e95ff;--accent-ink:#0d0d10;--sel:#26304a;--warn:#e0a040}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+header.top h1{font-size:18px;margin:0;flex:1;font-weight:600}
+.count{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:-4px 0 14px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button.lang{padding:4px 10px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:22px}
+.card p,.card li{color:var(--ink)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.task{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+.task img{width:100%;border-radius:8px;display:block}
+.task .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 2px}
+.task .action{font-weight:600;margin:0 0 8px}
+.task .prompt{margin:0;font-size:14px}
+.vids{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vbox{position:relative}
+.vbox .tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.65);color:#fff;font-weight:700;border-radius:6px;padding:2px 10px;font-size:15px;pointer-events:none}
+.vbox .seen{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;pointer-events:none}
+video{width:100%;aspect-ratio:960/548;background:#000;border-radius:8px;display:block}
+.vctl{display:flex;gap:10px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}
+.qs{margin-top:8px}
+.q{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.q:first-child{border-top:0;padding-top:0}
+.q .qt b{display:block}
+.q .qt span{font-size:14px;color:var(--muted)}
+.opts{display:flex;gap:6px}
+.opts button{min-width:118px}
+.opts button.on{background:var(--sel);border-color:var(--accent);font-weight:600}
+.next{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap}
+a.linkbtn{color:var(--muted);font-size:14px;cursor:pointer;text-decoration:underline}
+.hint{color:var(--warn);font-size:14px}
+label.consent{display:flex;gap:10px;align-items:flex-start;margin:14px 0}
+label.consent input{margin-top:5px;width:18px;height:18px}
+@media (max-width:760px){.task{grid-template-columns:1fr}.task img{max-width:280px}.vids{grid-template-columns:1fr}.q{grid-template-columns:1fr}.opts button{min-width:0;flex:1}}
+</style>
+</head>
+<body>
+<main id="app"><p class="muted">Loading…</p></main>
+<script src="config.js"></script>
+<script>
+(function(){
+"use strict";
+const QV = 1;
+const T = {
+ en:{
+  title:"Video Comparison Study", toggle:"中文",
+  intro_h:"Which video follows the instructions better?",
+  intro:[
+   "In this study you will watch pairs of short AI-generated videos (about 4 seconds each). Both videos in a pair start from the same image and were made with the same scene description and the same movement instruction.",
+   "For each pair you answer three short questions. There are no right or wrong answers; we want your own impression.",
+   "It takes about 10 minutes. Please use a computer or tablet with a reasonably large screen if you can."],
+  privacy:"We do not ask for your name or e-mail. Your answers are stored with a random ID that is generated in your browser. The videos have no sound.",
+  consent:"I agree that my anonymous answers are used for research.",
+  start:"Start", resume:"Continue where I left off",
+  how_h:"How to answer",
+  how:[
+   "<b>Instruction following</b>: which video better shows the scene described and the requested movement? Judge whether the <i>main subject</i> itself carries out the movement. A moving camera alone does not count.",
+   "<b>Physical plausibility</b>: which video's motion and contact look more physically believable? Watch for objects passing through each other, sudden jumps, things appearing or vanishing, or objects reacting before they are touched.",
+   "<b>Visual quality</b>: which video looks visually better: sharper, more stable, with fewer flickers or distortions? Fast motion by itself is not a defect.",
+   "Each video plays once automatically. You can replay both as often as you like. The answer buttons unlock once both videos have played to the end.",
+   "Choose <b>About the same</b> when you see no real difference."],
+  begin:"Begin",
+  scene:"Scene", action:"Movement instruction", startframe:"Starting image",
+  play:"▶ Play both from the start", watched:"✓ watched",
+  q:[["Instruction following","Which video better follows the scene description and the movement instruction?"],
+     ["Physical plausibility","Which video's motion and contact look more physically believable?"],
+     ["Visual quality","Which video looks visually better (sharper, more stable, fewer artifacts)?"]],
+  A:"A is better", S:"About the same", B:"B is better",
+  need_watch:"Please watch both videos to the end first.",
+  need_all:"Please answer all three questions.",
+  next:"Next", finish:"Finish",
+  broken:"A video does not play",
+  broken_confirm:"Skip this pair because a video does not play?",
+  done_h:"Thank you!",
+  sending:"Saving your answers…",
+  saved:"All your answers have been saved. You can close this page.",
+  offline:"Your answers could not be sent automatically. Please download the file below and send it to the person who shared this study with you.",
+  download:"Download my answers",
+  code:"Completion code",
+  load_fail:"The study could not be loaded. Please check your connection and reload the page."
+ },
+ zh:{
+  title:"视频对比评测", toggle:"English",
+  intro_h:"哪段视频更好地完成了指令？",
+  intro:[
+   "本研究中，你会看到若干对 AI 生成的短视频（每段约 4 秒）。同一对里的两段视频从同一张图片开始，使用相同的场景描述和相同的动作指令生成。",
+   "每对视频回答三个简短问题。答案没有对错，我们只想知道你自己的判断。",
+   "全程约 10 分钟。条件允许的话，请用电脑或平板等较大的屏幕作答。"],
+  privacy:"我们不会询问你的姓名或邮箱。答案只和浏览器里随机生成的一个编号一起保存。视频没有声音。",
+  consent:"我同意将我的匿名答案用于研究。",
+  start:"开始", resume:"从上次中断处继续",
+  how_h:"怎么作答",
+  how:[
+   "<b>指令符合度</b>：哪段视频更好地呈现了描述的场景和要求的动作？请看<i>画面主体</i>本身有没有执行这个动作，只有镜头在动不算。",
+   "<b>物理合理性</b>：哪段视频的运动和接触过程看起来更符合物理常识？留意物体互相穿过、突然跳变、凭空出现或消失、还没碰到就先有反应等情况。",
+   "<b>画面质量</b>：哪段视频画面更好：更清晰、更稳定、闪烁和变形更少？运动快本身不算缺陷。",
+   "每对视频会自动播放一次，你可以随时重新播放。两段都完整播放过一遍后，才能选择答案。",
+   "看不出实质差别时，请选 <b>差不多</b>。"],
+  begin:"开始作答",
+  scene:"场景", action:"动作指令", startframe:"起始图片",
+  play:"▶ 两段一起从头播放", watched:"✓ 已看完",
+  q:[["指令符合度","哪段视频更符合场景描述和动作指令？"],
+     ["物理合理性","哪段视频的运动和接触过程更符合物理常识？"],
+     ["画面质量","哪段视频画面更好（更清晰、更稳定、瑕疵更少）？"]],
+  A:"A 更好", S:"差不多", B:"B 更好",
+  need_watch:"请先把两段视频都完整看一遍。",
+  need_all:"请回答全部三个问题。",
+  next:"下一对", finish:"完成",
+  broken:"有视频无法播放",
+  broken_confirm:"有视频无法播放，跳过这一对吗？",
+  done_h:"谢谢参与！",
+  sending:"正在保存你的答案…",
+  saved:"你的答案已全部保存，可以关闭页面了。",
+  offline:"答案没能自动提交。请下载下面的文件，发给把问卷转给你的人。",
+  download:"下载我的答案",
+  code:"完成编号",
+  load_fail:"问卷加载失败，请检查网络后刷新页面。"
+ }
+};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang = store.get("vs_lang")==="zh" ? "zh" : "en";
+const t = k => T[lang][k];
+const EP = (window.STUDY_ENDPOINT||"").trim();
+const app = document.getElementById("app");
+const el = (tag, attrs, ...kids) => { const n=document.createElement(tag); if(attrs) for(const [k,v] of Object.entries(attrs)){ if(k==="class") n.className=v; else if(k==="html") n.innerHTML=v; else if(k.startsWith("on")) n.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) n.setAttribute(k,v===true?"":v); } for(const c of kids.flat()) if(c!=null) n.append(c.nodeType?c:document.createTextNode(String(c))); return n; };
+const rnd = n => Math.floor(Math.random()*n);
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+const uid = store.get("vs_uid") || (()=>{const u="r"+Math.random().toString(36).slice(2,12); store.set("vs_uid",u); return u;})();
+
+let STUDY=null, S=null, view="intro";
+let queue = (()=>{try{return JSON.parse(store.get("vs_queue")||"[]")}catch(e){return []}})();
+let sentAll = (()=>{try{return JSON.parse(store.get("vs_all")||"[]")}catch(e){return []}})();
+const saveQ=()=>{store.set("vs_queue",JSON.stringify(queue)); store.set("vs_all",JSON.stringify(sentAll));};
+const saveS=()=>store.set("vs_session",JSON.stringify(S));
+
+async function sendOne(rec){
+  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),15000);
+  try{ const r=await fetch(EP,{method:"POST",body:JSON.stringify(rec),signal:ac.signal}); const j=await r.json(); if(!j.ok) throw new Error(j.error||"refused"); }
+  finally{ clearTimeout(tm); }
+}
+let flushing=null;
+function flush(){
+  if(!EP) return Promise.resolve(false);
+  if(flushing) return flushing;
+  flushing=(async()=>{ while(queue.length){ try{ await sendOne(queue[0]); queue.shift(); saveQ(); }catch(e){ return false; } } return true; })().finally(()=>{flushing=null;});
+  return flushing;
+}
+setInterval(()=>{ if(queue.length) flush(); },20000);
+
+async function fetchCounts(){
+  if(!EP) return {};
+  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),8000);
+  try{ const r=await fetch(EP,{signal:ac.signal}); const j=await r.json(); return (j&&j.counts)||{}; }catch(e){ return {}; } finally{ clearTimeout(tm); }
+}
+
+function planSession(counts){
+  const size=Math.min(STUDY.session_size, STUDY.pairs.length);
+  const groups=[...new Set(STUDY.pairs.map(p=>p.group||"g"))];
+  const cap=Math.ceil(size/groups.length);
+  const order=shuffle(STUDY.pairs.slice()).sort((a,b)=>(counts[a.id]||0)-(counts[b.id]||0));
+  const chosen=[], usedScene=new Set(), perGroup={};
+  for(const pass of [0,1]) for(const p of order){
+    if(chosen.length>=size) break;
+    if(chosen.includes(p)) continue;
+    const g=p.group||"g";
+    if(pass===0 && (usedScene.has(p.scene) || (perGroup[g]||0)>=cap)) continue;
+    chosen.push(p); usedScene.add(p.scene); perGroup[g]=(perGroup[g]||0)+1;
+  }
+  const screens=shuffle(chosen).map(p=>{ const sw=Math.random()<.5; return {kind:"real",pair:p.id,scene:p.scene,group:p.group||"",left:sw?p.y:p.x,right:sw?p.x:p.y}; });
+  for(let k=0;k<(STUDY.checks||0);k++){
+    const p=STUDY.pairs[rnd(STUDY.pairs.length)], v=Math.random()<.5?p.x:p.y;
+    const ok=[]; for(let pos=1;pos<=screens.length;pos++){ const a=screens[pos-1], b=screens[pos]; if(a.scene!==p.scene && (!b||b.scene!==p.scene)) ok.push(pos); }
+    const pos=ok.length?ok[rnd(ok.length)]:screens.length;
+    screens.splice(pos, 0, {kind:"check",pair:"check:"+p.id,scene:p.scene,group:"",left:v,right:v});
+  }
+  return {id:uid+"_"+Date.now().toString(36), version:STUDY.version, screens, i:0, t0:Date.now(), done:false};
+}
+
+function header(){
+  const n=S?S.screens.length:0, i=S?Math.min(S.i+1,n):0;
+  const h=el("header",{class:"top"}, el("h1",null,t("title")), S&&view==="screen"?el("span",{class:"count"},`${i} / ${n}`):null,
+    el("button",{class:"lang",onclick:()=>{lang=lang==="en"?"zh":"en"; store.set("vs_lang",lang); document.documentElement.lang=lang==="zh"?"zh-CN":"en"; render();}},t("toggle")));
+  const out=[h];
+  if(S&&view==="screen") out.push(el("div",{class:"prog"},el("i",{style:`width:${(S.i)/n*100}%`})));
+  return out;
+}
+
+function render(){
+  document.title=t("title");
+  app.replaceChildren(...header());
+  if(view==="loadfail"){ app.append(el("div",{class:"card"},el("p",null,t("load_fail")))); return; }
+  if(view==="intro") return renderIntro();
+  if(view==="how") return renderHow();
+  if(view==="screen") return renderScreen();
+  if(view==="done") return renderDone();
+}
+
+function renderIntro(){
+  const resumable=S&&!S.done&&S.i>0;
+  const cb=el("input",{type:"checkbox"});
+  const go=el("button",{class:"primary",disabled:true,onclick:async()=>{ go.disabled=true; if(!S||S.done){ S=planSession(await fetchCounts()); saveS(); } view="how"; render(); }},t("start"));
+  cb.addEventListener("change",()=>go.disabled=!cb.checked);
+  app.append(el("div",{class:"card"},
+    el("h2",null,t("intro_h")), t("intro").map(p=>el("p",null,p)),
+    el("p",{class:"muted small"},t("privacy")),
+    resumable?null:el("label",{class:"consent"},cb,el("span",null,t("consent"))),
+    el("div",null, resumable?el("button",{class:"primary",onclick:()=>{view="screen";render();}},t("resume")):go)));
+}
+function renderHow(){
+  app.append(el("div",{class:"card"}, el("h2",null,t("how_h")), el("ul",null,t("how").map(h=>el("li",{html:h}))),
+    el("button",{class:"primary",onclick:()=>{view="screen"; render();}},t("begin"))));
+}
+
+function renderScreen(){
+  const sc=S.screens[S.i]; if(!sc){ return finish(); }
+  const scene=STUDY.scenes.find(s=>s.id===sc.scene);
+  const act=STUDY.actions[scene.action]||{en:scene.action,zh:scene.action};
+  const st=sc._st||(sc._st={ans:[null,null,null],seen:{A:false,B:false},t0:Date.now()});
+  app.append(el("div",{class:"card task"},
+    el("div",null, el("p",{class:"lbl"},t("startframe")), el("img",{src:scene.frame,alt:""})),
+    el("div",null, el("p",{class:"lbl"},t("action")), el("p",{class:"action"},act[lang]),
+      el("p",{class:"lbl"},t("scene")), el("p",{class:"prompt"},scene.prompt[lang]||scene.prompt.en))));
+  const mk=(side,id)=>{ const v=el("video",{src:"media/"+id+".mp4",muted:true,playsinline:true,preload:"auto"}); v.muted=true;
+    const seen=el("span",{class:"seen"},t("watched")); seen.style.display=st.seen[side]?"":"none";
+    v.addEventListener("ended",()=>{ st.seen[side]=true; seen.style.display=""; update(); });
+    return {v, box:el("div",{class:"vbox"},v,el("span",{class:"tag"},side),seen)}; };
+  const A=mk("A",sc.left), B=mk("B",sc.right);
+  const playBoth=()=>{ for(const x of [A.v,B.v]){ x.pause(); x.currentTime=0; } Promise.all([A.v.play(),B.v.play()]).catch(()=>{}); };
+  app.append(el("div",{class:"card"}, el("div",{class:"vids"},A.box,B.box),
+    el("div",{class:"vctl"}, el("button",{onclick:playBoth},t("play")))));
+  let started=false; const tryStart=()=>{ if(!started && A.v.readyState>=3 && B.v.readyState>=3){ started=true; playBoth(); } };
+  A.v.addEventListener("canplaythrough",tryStart); B.v.addEventListener("canplaythrough",tryStart); setTimeout(tryStart,50);
+
+  const hint=el("span",{class:"hint"});
+  const nextBtn=el("button",{class:"primary",onclick:()=>submit(false)}, S.i===S.screens.length-1?t("finish"):t("next"));
+  const qs=el("div",{class:"qs"});
+  const keys=["A","S","B"];
+  t("q").forEach((q,qi)=>{
+    const btns=keys.map(k=>el("button",{onclick:()=>{ st.ans[qi]=k; btns.forEach((b,bi)=>b.classList.toggle("on",keys[bi]===k)); update(); }},t(k)));
+    btns.forEach((b,bi)=>b.classList.toggle("on",st.ans[qi]===keys[bi]));
+    qs.append(el("div",{class:"q"}, el("div",{class:"qt"},el("b",null,q[0]),el("span",null,q[1])), el("div",{class:"opts"},btns)));
+  });
+  const broken=el("a",{class:"linkbtn",onclick:()=>{ if(confirm(t("broken_confirm"))) submit(true); }},t("broken"));
+  app.append(el("div",{class:"card"},qs, el("div",{class:"next"},broken,el("span",null,hint," ",nextBtn))));
+  function update(){
+    const watched=st.seen.A&&st.seen.B, all=st.ans.every(Boolean);
+    qs.querySelectorAll(".opts button").forEach(b=>b.disabled=!watched);
+    nextBtn.disabled=!(watched&&all);
+    hint.textContent=!watched?t("need_watch"):(!all?t("need_all"):"");
+  }
+  update();
+  window.scrollTo({top:0});
+}
+
+function submit(fail){
+  const sc=S.screens[S.i], st=sc._st;
+  const rec={id:S.id+"_"+S.i, rater:uid, session:S.id, version:S.version, qv:QV, t:new Date().toISOString(), ms:Date.now()-st.t0, lang,
+    kind:sc.kind, pair:sc.pair, scene:sc.scene, group:sc.group, left:sc.left, right:sc.right,
+    follow:fail?"":st.ans[0], physics:fail?"":st.ans[1], quality:fail?"":st.ans[2], fail:fail?"video":""};
+  queue.push(rec); sentAll.push(rec); delete sc._st; S.i++; saveQ(); saveS(); flush();
+  if(S.i>=S.screens.length) return finish();
+  render();
+}
+
+function finish(){ S.done=true; saveS(); view="done"; render(); }
+function renderDone(){
+  const msg=el("p",null,t("sending")), card=el("div",{class:"card"},el("h2",null,t("done_h")),msg);
+  const code=(S&&S.id||uid).slice(-8).toUpperCase();
+  card.append(el("p",{class:"muted small"},t("code")+": "+code));
+  app.append(card);
+  const offline=()=>{ msg.textContent=t("offline");
+    card.append(el("button",{class:"primary",onclick:()=>{ const mine=sentAll.filter(r=>r.rater===uid); const b=new Blob([JSON.stringify(mine,null,1)],{type:"application/json"}); const a=el("a",{href:URL.createObjectURL(b),download:"answers_"+code+".json"}); document.body.append(a); a.click(); a.remove(); }},t("download"))); };
+  if(!EP){ offline(); return; }
+  flush().then(ok=>{ if(ok&&!queue.length) msg.textContent=t("saved"); else offline(); });
+}
+
+document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+fetch("study.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{
+  STUDY=j;
+  try{ const s=JSON.parse(store.get("vs_session")||"null"); if(s&&s.version===STUDY.version) S=s; }catch(e){}
+  if(S&&S.done) S=null;
+  view="intro"; render(); flush();
+}).catch(()=>{ view="loadfail"; render(); });
+})();
+</script>
+</body>
+</html>
