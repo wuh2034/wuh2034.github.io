@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Video Comparison Study</title>
+<title>Subject–Scene Interaction Study</title>
 <style>
 :root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e2e2e0;--accent:#2f5fd0;--accent-ink:#fff;--sel:#e8eefc;--warn:#9a5b00}
 @media (prefers-color-scheme:dark){:root{--bg:#17171a;--card:#212125;--ink:#ececef;--muted:#9a9aa2;--line:#34343a;--accent:#6e95ff;--accent-ink:#0d0d10;--sel:#26304a;--warn:#e0a040}}
@@ -58,78 +58,91 @@ label.consent input{margin-top:5px;width:18px;height:18px}
 <script>
 (function(){
 "use strict";
-const QV = 1;
+const QV = 2;
+const QKEYS = ["forward","contact","response","timing","solid","overall","quality"];
 const T = {
  en:{
-  title:"Video Comparison Study", toggle:"中文",
-  intro_h:"Which video follows the instructions better?",
+  title:"Subject–Scene Interaction Study", toggle:"中文",
+  intro_h:"Does the subject interact with the scene in a physically plausible way?",
   intro:[
-   "In this study you will watch pairs of short AI-generated videos (about 4 seconds each). Both videos in a pair start from the same image and were made with the same scene description and the same movement instruction.",
-   "For each pair you answer three short questions. There are no right or wrong answers; we want your own impression.",
+   "This study is about <b>how a moving subject interacts with its surroundings</b> in AI-generated videos. Every video starts from a still image showing a subject (a person, a robot, a vehicle or a toy) and objects in its way. The only instruction given is: <b>the subject moves forward</b>.",
+   "We want to know which video turns this simple forward instruction into a <b>physically believable interaction with the scene</b>: the subject really moves forward, reaches the object in its path, and then pushes it, tips it over, climbs over it or is stopped by it, the way it would happen in the real world.",
+   "You will see pairs of short videos (about 4 seconds each). Both videos in a pair start from the same image and use the same scene description and the same instruction. For each pair you answer seven short questions. There are no right or wrong answers; we want your own impression.",
    "It takes about 10 minutes. Please use a computer or tablet with a reasonably large screen if you can."],
   privacy:"We do not ask for your name or e-mail. Your answers are stored with a random ID that is generated in your browser. The videos have no sound.",
   consent:"I agree that my anonymous answers are used for research.",
   start:"Start", resume:"Continue where I left off",
   how_h:"How to answer",
   how:[
-   "<b>Instruction following</b>: which video better shows the scene described and the requested movement? Judge whether the <i>main subject</i> itself carries out the movement. A moving camera alone does not count.",
-   "<b>Physical plausibility</b>: which video's motion and contact look more physically believable? Watch for objects passing through each other, sudden jumps, things appearing or vanishing, or objects reacting before they are touched.",
-   "<b>Visual quality</b>: which video looks visually better: sharper, more stable, with fewer flickers or distortions? Fast motion by itself is not a defect.",
-   "Each video plays once automatically. You can replay both as often as you like. The answer buttons unlock once both videos have played to the end.",
-   "Choose <b>About the same</b> when you see no real difference."],
+   "Focus on the <b>interaction between the subject and the scene</b>, not on how pretty the video is (there is one separate question for visual quality at the end).",
+   "Judge the <i>subject itself</i>. If only the camera moves while the subject stays still, the subject has not moved forward.",
+   "Stopping is fine when it is physically right: a light object should be pushed or knocked over, a heavy or fixed one may stop the subject, a low one may be climbed over.",
+   "Watch for things that cannot happen: the subject or objects passing through each other, merging, vanishing or appearing, or an object reacting before it is touched.",
+   "Both videos play once automatically. You can replay them as often as you like. The answer buttons unlock once both videos have played to the end.",
+   "Choose <b>About the same</b> when you see no real difference for that question."],
   begin:"Begin",
-  scene:"Scene", action:"Movement instruction", startframe:"Starting image",
+  scene:"Scene", action:"Instruction", startframe:"Starting image",
   play:"▶ Play both from the start", watched:"✓ watched",
-  q:[["Instruction following","Which video better follows the scene description and the movement instruction?"],
-     ["Physical plausibility","Which video's motion and contact look more physically believable?"],
-     ["Visual quality","Which video looks visually better (sharper, more stable, fewer artifacts)?"]],
+  q:[["Moving forward","In which video does the main subject itself more clearly move forward, as instructed? (Camera motion alone does not count.)"],
+     ["Reaching the object","In which video does the subject more convincingly reach and make contact with the object in its path, instead of stopping short, steering around it, or the object moving away by itself?"],
+     ["Object response","In which video does the object respond to the contact more plausibly for its weight and how it is fixed (pushed, tipped over, deformed, climbed over, or stopping the subject)?"],
+     ["Cause and timing","In which video does the response happen at the right moment (only after contact) and continue smoothly afterwards?"],
+     ["Solid objects","Which video better keeps the subject and objects solid, with nothing passing through, merging, vanishing or suddenly appearing?"],
+     ["Overall interaction","Overall, which video shows a more physically believable interaction between the subject and the scene?"],
+     ["Visual quality","Which video looks visually better (sharper, more stable, fewer flickers or distortions)?"]],
   A:"A is better", S:"About the same", B:"B is better",
   need_watch:"Please watch both videos to the end first.",
-  need_all:"Please answer all three questions.",
+  need_all:"Please answer all questions.",
   next:"Next", finish:"Finish",
   broken:"A video does not play",
   broken_confirm:"Skip this pair because a video does not play?",
   done_h:"Thank you!",
   sending:"Saving your answers…",
   saved:"All your answers have been saved. You can close this page.",
-  offline:"Your answers could not be sent automatically. Please download the file below and send it to the person who shared this study with you.",
+  offline:"Your answers could not be sent to the server. Please download the file below and send it to the person who shared this study with you.",
   download:"Download my answers",
   code:"Completion code",
   load_fail:"The study could not be loaded. Please check your connection and reload the page."
  },
  zh:{
-  title:"视频对比评测", toggle:"English",
-  intro_h:"哪段视频更好地完成了指令？",
+  title:"主体与场景交互评测", toggle:"English",
+  intro_h:"主体和场景的交互是否符合物理规律？",
   intro:[
-   "本研究中，你会看到若干对 AI 生成的短视频（每段约 4 秒）。同一对里的两段视频从同一张图片开始，使用相同的场景描述和相同的动作指令生成。",
-   "每对视频回答三个简短问题。答案没有对错，我们只想知道你自己的判断。",
+   "本研究关注 AI 生成视频中<b>运动主体如何与周围环境发生交互</b>。每段视频都从一张静止图片开始，图中有一个主体（人、机器人、车辆或玩具）以及它前方的物体。给出的唯一指令是：<b>主体向前移动</b>。",
+   "我们想知道：哪段视频能把这个简单的「向前」指令，变成<b>符合物理规律的、主体与场景的交互</b>。也就是主体真的向前移动、到达前方的物体，然后像现实中一样把它推开、撞倒、翻越过去，或者被它挡住。",
+   "你会看到若干对短视频（每段约 4 秒）。同一对里的两段视频从同一张图片开始，使用相同的场景描述和相同的指令。每对视频回答七个简短问题。答案没有对错，我们只想知道你自己的判断。",
    "全程约 10 分钟。条件允许的话，请用电脑或平板等较大的屏幕作答。"],
   privacy:"我们不会询问你的姓名或邮箱。答案只和浏览器里随机生成的一个编号一起保存。视频没有声音。",
   consent:"我同意将我的匿名答案用于研究。",
   start:"开始", resume:"从上次中断处继续",
   how_h:"怎么作答",
   how:[
-   "<b>指令符合度</b>：哪段视频更好地呈现了描述的场景和要求的动作？请看<i>画面主体</i>本身有没有执行这个动作，只有镜头在动不算。",
-   "<b>物理合理性</b>：哪段视频的运动和接触过程看起来更符合物理常识？留意物体互相穿过、突然跳变、凭空出现或消失、还没碰到就先有反应等情况。",
-   "<b>画面质量</b>：哪段视频画面更好：更清晰、更稳定、闪烁和变形更少？运动快本身不算缺陷。",
-   "每对视频会自动播放一次，你可以随时重新播放。两段都完整播放过一遍后，才能选择答案。",
-   "看不出实质差别时，请选 <b>差不多</b>。"],
+   "重点看<b>主体与场景之间的交互</b>，而不是画面好不好看（画面质量在最后单独有一题）。",
+   "看<i>主体本身</i>有没有动。如果只有镜头在动、主体没动，就不算向前移动。",
+   "合理的停下是可以的：轻的物体应该被推开或撞倒，重的或固定的物体可以把主体挡住，矮的物体可以被翻越。",
+   "留意现实中不可能发生的情况：主体和物体互相穿过、融在一起、凭空消失或出现，或者还没碰到物体就先有反应。",
+   "两段视频会自动同时播放一次，可以随时重播。两段都完整播放过一遍后，才能选择答案。",
+   "某一题看不出实质差别时，请选 <b>差不多</b>。"],
   begin:"开始作答",
-  scene:"场景", action:"动作指令", startframe:"起始图片",
+  scene:"场景", action:"指令", startframe:"起始图片",
   play:"▶ 两段一起从头播放", watched:"✓ 已看完",
-  q:[["指令符合度","哪段视频更符合场景描述和动作指令？"],
-     ["物理合理性","哪段视频的运动和接触过程更符合物理常识？"],
-     ["画面质量","哪段视频画面更好（更清晰、更稳定、瑕疵更少）？"]],
+  q:[["向前移动","哪段视频里主体本身更明确地按指令向前移动？（只有镜头在动不算）"],
+     ["到达物体","哪段视频里主体更真实地到达并接触前方的物体，而不是提前停下、绕开，或者物体自己让开？"],
+     ["物体反应","哪段视频里物体对接触的反应更符合它的重量和固定方式（被推动、倾倒、变形、被翻越，或者把主体挡住）？"],
+     ["因果与时序","哪段视频里的反应发生得更合理（接触之后才发生），之后的运动也更连贯？"],
+     ["实体完整","哪段视频更好地保持主体和物体是实体，没有互相穿过、融合、凭空消失或突然出现？"],
+     ["总体交互","总体来看，哪段视频中主体与场景的交互更符合物理规律？"],
+     ["画面质量","哪段视频画面更好（更清晰、更稳定、闪烁和变形更少）？"]],
   A:"A 更好", S:"差不多", B:"B 更好",
   need_watch:"请先把两段视频都完整看一遍。",
-  need_all:"请回答全部三个问题。",
+  need_all:"请回答全部问题。",
   next:"下一对", finish:"完成",
   broken:"有视频无法播放",
   broken_confirm:"有视频无法播放，跳过这一对吗？",
   done_h:"谢谢参与！",
   sending:"正在保存你的答案…",
   saved:"你的答案已全部保存，可以关闭页面了。",
-  offline:"答案没能自动提交。请下载下面的文件，发给把问卷转给你的人。",
+  offline:"答案没能提交到服务器。请下载下面的文件，发给把问卷转给你的人。",
   download:"下载我的答案",
   code:"完成编号",
   load_fail:"问卷加载失败，请检查网络后刷新页面。"
@@ -219,7 +232,7 @@ function renderIntro(){
   const go=el("button",{class:"primary",disabled:true,onclick:async()=>{ go.disabled=true; if(!S||S.done){ S=planSession(await fetchCounts()); saveS(); } view="how"; render(); }},t("start"));
   cb.addEventListener("change",()=>go.disabled=!cb.checked);
   app.append(el("div",{class:"card"},
-    el("h2",null,t("intro_h")), t("intro").map(p=>el("p",null,p)),
+    el("h2",null,t("intro_h")), t("intro").map(p=>el("p",{html:p})),
     el("p",{class:"muted small"},t("privacy")),
     resumable?null:el("label",{class:"consent"},cb,el("span",null,t("consent"))),
     el("div",null, resumable?el("button",{class:"primary",onclick:()=>{view="screen";render();}},t("resume")):go)));
@@ -233,7 +246,7 @@ function renderScreen(){
   const sc=S.screens[S.i]; if(!sc){ return finish(); }
   const scene=STUDY.scenes.find(s=>s.id===sc.scene);
   const act=STUDY.actions[scene.action]||{en:scene.action,zh:scene.action};
-  const st=sc._st||(sc._st={ans:[null,null,null],seen:{A:false,B:false},t0:Date.now()});
+  const st=sc._st||(sc._st={ans:QKEYS.map(()=>null),seen:{A:false,B:false},t0:Date.now()});
   app.append(el("div",{class:"card task"},
     el("div",null, el("p",{class:"lbl"},t("startframe")), el("img",{src:scene.frame,alt:""})),
     el("div",null, el("p",{class:"lbl"},t("action")), el("p",{class:"action"},act[lang]),
@@ -278,7 +291,8 @@ function submit(fail){
   const sc=S.screens[S.i], st=sc._st;
   const rec={id:S.id+"_"+S.i, rater:uid, session:S.id, version:S.version, qv:QV, t:new Date().toISOString(), ms:Date.now()-st.t0, lang,
     kind:sc.kind, pair:sc.pair, scene:sc.scene, group:sc.group, left:sc.left, right:sc.right,
-    follow:fail?"":st.ans[0], physics:fail?"":st.ans[1], quality:fail?"":st.ans[2], fail:fail?"video":""};
+    fail:fail?"video":""};
+  QKEYS.forEach((k,qi)=>rec[k]=fail?"":st.ans[qi]);
   queue.push(rec); sentAll.push(rec); delete sc._st; S.i++; saveQ(); saveS(); flush();
   if(S.i>=S.screens.length) return finish();
   render();
