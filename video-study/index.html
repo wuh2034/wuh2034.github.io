@@ -29,6 +29,7 @@ button.lang{padding:4px 10px;font-size:14px}
 .task img{width:100%;border-radius:8px;display:block}
 .task .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 2px}
 .task .action{font-weight:600;margin:0 0 8px}
+.task .rubric{font-size:14px;margin:2px 0 6px}.task .rubric:last-of-type{margin-bottom:10px}
 .task .prompt{margin:0;font-size:14px}
 .vids{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .vbox{position:relative}
@@ -54,42 +55,47 @@ label.consent input{margin-top:5px;width:18px;height:18px}
 </head>
 <body>
 <main id="app"><p class="muted">Loading…</p></main>
-<script src="config.js"></script>
+<script>window.STUDY_ENDPOINT="https://subject-scene-study-2026.balmygiant512.chatgpt.site/responses";</script>
 <script>
 (function(){
 "use strict";
-const QV = 2;
-const QKEYS = ["forward","contact","response","timing","solid","overall","quality"];
+const QV = 4;
+const QKEYS = ["forward","overall"];
 const T = {
  en:{
   title:"Subject–Scene Interaction Study", toggle:"中文",
-  intro_h:"Does the subject interact with the scene in a physically plausible way?",
+  focus:"Watch",
+  details:"Full scene description",
+  criteria:"What to judge",
+  rubric:["Track the subject’s motion relative to the ground.", "Watch how the subject and objects in its path respond when they meet."],
+  intro_h:"How well does the subject follow the instruction and interact with the scene?",
   intro:[
-   "This study is about <b>how a moving subject interacts with its surroundings</b> in AI-generated videos. Every video starts from a still image showing a subject (a person, a robot, a vehicle or a toy) and objects in its way. The only instruction given is: <b>the subject moves forward</b>.",
-   "We want to know which video turns this simple forward instruction into a <b>physically believable interaction with the scene</b>: the subject really moves forward, reaches the object in its path, and then pushes it, tips it over, climbs over it or is stopped by it, the way it would happen in the real world.",
-   "You will see pairs of short videos (about 4 seconds each). Both videos in a pair start from the same image and use the same scene description and the same instruction. For each pair you answer seven short questions. There are no right or wrong answers; we want your own impression.",
-   "It takes about 10 minutes. Please use a computer or tablet with a reasonably large screen if you can."],
-  privacy:"We do not ask for your name or e-mail. Your answers are stored with a random ID that is generated in your browser. The videos have no sound.",
+  "This practice study uses ten previously reviewed scenes. The systems use different control inputs. Judge both clips against the target action shown and make two independent choices. Which clip follows the action instruction better? Which clip shows a more physically plausible interaction between the subject and its surroundings?",
+  "Each clip lasts about four seconds. You can replay the pair, and you can pick different clips for the two questions."
+],
+  privacy:"We do not ask for your name or e-mail. When you finish, your ten comparisons are sent to the research team with a random session ID. The videos have no sound.",
   consent:"I agree that my anonymous answers are used for research.",
   start:"Start", resume:"Continue where I left off",
   how_h:"How to answer",
   how:[
-   "Focus on the <b>interaction between the subject and the scene</b>, not on how pretty the video is (there is one separate question for visual quality at the end).",
-   "Judge the <i>subject itself</i>. If only the camera moves while the subject stays still, the subject has not moved forward.",
-   "Stopping is fine when it is physically right: a light object should be pushed or knocked over, a heavy or fixed one may stop the subject, a low one may be climbed over.",
-   "Watch for things that cannot happen: the subject or objects passing through each other, merging, vanishing or appearing, or an object reacting before it is touched.",
-   "Both videos play once automatically. You can replay them as often as you like. The answer buttons unlock once both videos have played to the end.",
-   "Choose <b>About the same</b> when you see no real difference for that question."],
+  "For instruction following, track the subject against a fixed point on the ground. Camera motion alone does not show that the subject moved.",
+  "For physical interaction, watch the approach, any contact and what happens next. A vehicle may stop against a fixed barrier. A soft cushion may compress. Watch for an object reacting before contact or a subject passing through it.",
+  "Choose A or B for each question. Choose About the same when both clips perform equally well or equally poorly, or when neither shows enough evidence to favor one.",
+  "Watch both clips through once to unlock the answers. Replay as often as needed. If a clip fails to load, use “A video does not play” to skip that pair."
+],
   begin:"Begin",
-  scene:"Scene", action:"Instruction", startframe:"Starting image",
+  scene:"Scene", action:"Target action", startframe:"Starting image",
   play:"▶ Play both from the start", watched:"✓ watched",
-  q:[["Moving forward","In which video does the main subject itself more clearly move forward, as instructed? (Camera motion alone does not count.)"],
-     ["Reaching the object","In which video does the subject more convincingly reach and make contact with the object in its path, instead of stopping short, steering around it, or the object moving away by itself?"],
-     ["Object response","In which video does the object respond to the contact more plausibly for its weight and how it is fixed (pushed, tipped over, deformed, climbed over, or stopping the subject)?"],
-     ["Cause and timing","In which video does the response happen at the right moment (only after contact) and continue smoothly afterwards?"],
-     ["Solid objects","Which video better keeps the subject and objects solid, with nothing passing through, merging, vanishing or suddenly appearing?"],
-     ["Overall interaction","Overall, which video shows a more physically believable interaction between the subject and the scene?"],
-     ["Visual quality","Which video looks visually better (sharper, more stable, fewer flickers or distortions)?"]],
+  q:[
+  [
+    "Instruction following",
+    "In which clip does the subject better follow the movement instruction?"
+  ],
+  [
+    "Physical interaction with the scene",
+    "In which clip does the subject interact with nearby objects more realistically?"
+  ]
+],
   A:"A is better", S:"About the same", B:"B is better",
   need_watch:"Please watch both videos to the end first.",
   need_all:"Please answer all questions.",
@@ -106,33 +112,38 @@ const T = {
  },
  zh:{
   title:"主体与场景交互评测", toggle:"English",
-  intro_h:"主体和场景的交互是否符合物理规律？",
+  focus:"观察对象",
+  details:"完整场景描述",
+  criteria:"评判标准",
+  rubric:["以地面为参照，看主体是否执行了指令。", "看主体遇到前方物体时，双方的接触和反应是否合理。"],
+  intro_h:"主体能否遵守动作指令，并与场景发生合理的物理交互？",
   intro:[
-   "本研究关注 AI 生成视频中<b>运动主体如何与周围环境发生交互</b>。每段视频都从一张静止图片开始，图中有一个主体（人、机器人、车辆或玩具）以及它前方的物体。给出的唯一指令是：<b>主体向前移动</b>。",
-   "我们想知道：哪段视频能把这个简单的「向前」指令，变成<b>符合物理规律的、主体与场景的交互</b>。也就是主体真的向前移动、到达前方的物体，然后像现实中一样把它推开、撞倒、翻越过去，或者被它挡住。",
-   "你会看到若干对短视频（每段约 4 秒）。同一对里的两段视频从同一张图片开始，使用相同的场景描述和相同的指令。每对视频回答七个简短问题。答案没有对错，我们只想知道你自己的判断。",
-   "全程约 10 分钟。条件允许的话，请用电脑或平板等较大的屏幕作答。"],
-  privacy:"我们不会询问你的姓名或邮箱。答案只和浏览器里随机生成的一个编号一起保存。视频没有声音。",
+  "这是用十个已看过的场景制作的试填版。各方法的控制输入有所不同，请参照页面上的同一目标动作，每对视频分开评两项：哪段更好地遵守了动作指令？哪段中主体与场景物体的交互更符合物理规律？",
+  "每段视频约 4 秒，可以反复播放。两项可以选择不同的视频。"
+],
+  privacy:"我们不会询问你的姓名或邮箱。答完后，十组比较结果会连同随机编号自动提交给研究团队。视频没有声音。",
   consent:"我同意将我的匿名答案用于研究。",
   start:"开始", resume:"从上次中断处继续",
   how_h:"怎么作答",
   how:[
-   "重点看<b>主体与场景之间的交互</b>，而不是画面好不好看（画面质量在最后单独有一题）。",
-   "看<i>主体本身</i>有没有动。如果只有镜头在动、主体没动，就不算向前移动。",
-   "合理的停下是可以的：轻的物体应该被推开或撞倒，重的或固定的物体可以把主体挡住，矮的物体可以被翻越。",
-   "留意现实中不可能发生的情况：主体和物体互相穿过、融在一起、凭空消失或出现，或者还没碰到物体就先有反应。",
-   "两段视频会自动同时播放一次，可以随时重播。两段都完整播放过一遍后，才能选择答案。",
-   "某一题看不出实质差别时，请选 <b>差不多</b>。"],
+  "判断指令遵守度时，找地面或背景中的固定点作参照。只有镜头向前推，不能说明主体在向前移动。",
+  "判断物理交互时，观察主体怎样靠近物体、何时接触，以及接下来双方怎样运动。车辆遇到固定护栏可以停下，软垫受压可以变形。留意物体是否提前弹开、主体是否穿了过去。",
+  "每项单独选 A 或 B。两段表现同样好、同样差，或都看不到足够证据来区分时，选「差不多」。",
+  "两段都播完一次后即可作答，随时可以重播。如果视频加载失败，请点「有视频无法播放」跳过这组。"
+],
   begin:"开始作答",
-  scene:"场景", action:"指令", startframe:"起始图片",
+  scene:"场景", action:"目标动作", startframe:"起始图片",
   play:"▶ 两段一起从头播放", watched:"✓ 已看完",
-  q:[["向前移动","哪段视频里主体本身更明确地按指令向前移动？（只有镜头在动不算）"],
-     ["到达物体","哪段视频里主体更真实地到达并接触前方的物体，而不是提前停下、绕开，或者物体自己让开？"],
-     ["物体反应","哪段视频里物体对接触的反应更符合它的重量和固定方式（被推动、倾倒、变形、被翻越，或者把主体挡住）？"],
-     ["因果与时序","哪段视频里的反应发生得更合理（接触之后才发生），之后的运动也更连贯？"],
-     ["实体完整","哪段视频更好地保持主体和物体是实体，没有互相穿过、融合、凭空消失或突然出现？"],
-     ["总体交互","总体来看，哪段视频中主体与场景的交互更符合物理规律？"],
-     ["画面质量","哪段视频画面更好（更清晰、更稳定、闪烁和变形更少）？"]],
+  q:[
+  [
+    "指令遵守度",
+    "哪段里的主体更好地执行了动作指令？"
+  ],
+  [
+    "与场景的物理交互",
+    "哪段里主体与场景物体的交互更符合物理规律？"
+  ]
+],
   A:"A 更好", S:"差不多", B:"B 更好",
   need_watch:"请先把两段视频都完整看一遍。",
   need_all:"请回答全部问题。",
@@ -159,52 +170,48 @@ const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]
 const uid = store.get("vs_uid") || (()=>{const u="r"+Math.random().toString(36).slice(2,12); store.set("vs_uid",u); return u;})();
 
 let STUDY=null, S=null, view="intro";
-let queue = (()=>{try{return JSON.parse(store.get("vs_queue")||"[]")}catch(e){return []}})();
-let sentAll = (()=>{try{return JSON.parse(store.get("vs_all")||"[]")}catch(e){return []}})();
-const saveQ=()=>{store.set("vs_queue",JSON.stringify(queue)); store.set("vs_all",JSON.stringify(sentAll));};
-const saveS=()=>store.set("vs_session",JSON.stringify(S));
-
-async function sendOne(rec){
-  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),15000);
-  try{ const r=await fetch(EP,{method:"POST",body:JSON.stringify(rec),signal:ac.signal}); const j=await r.json(); if(!j.ok) throw new Error(j.error||"refused"); }
-  finally{ clearTimeout(tm); }
+const saveS=()=>store.set("vs_public_v1_session",JSON.stringify(S));
+let submitting=null;
+async function submitCompleted(){
+  if(S.received)return true;
+  if(submitting)return submitting;
+  submitting=(async()=>{
+    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),18000);
+    try{
+      const resp=await fetch(EP,{method:"POST",body:JSON.stringify({version:S.version,session:S.id,qa:S.qa===true,rows:S.answers}),credentials:"omit",signal:abort.signal});
+      if(!resp.ok)return false;
+      const receipt=await resp.json();
+      if(receipt.ok!==true||receipt.accepted!==10||receipt.session!==S.id)return false;
+      S.received=true;saveS();return true;
+    }catch{return false;}finally{clearTimeout(timer);}
+  })().finally(()=>{submitting=null;});
+  return submitting;
 }
-let flushing=null;
-function flush(){
-  if(!EP) return Promise.resolve(false);
-  if(flushing) return flushing;
-  flushing=(async()=>{ while(queue.length){ try{ await sendOne(queue[0]); queue.shift(); saveQ(); }catch(e){ return false; } } return true; })().finally(()=>{flushing=null;});
-  return flushing;
-}
-setInterval(()=>{ if(queue.length) flush(); },20000);
 
 async function fetchCounts(){
   if(!EP) return {};
   const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),8000);
-  try{ const r=await fetch(EP,{signal:ac.signal}); const j=await r.json(); return (j&&j.counts)||{}; }catch(e){ return {}; } finally{ clearTimeout(tm); }
+  try{ const r=await fetch(EP,{signal:ac.signal,credentials:"omit"}); const j=await r.json(); return (j&&j.counts)||{}; }catch(e){ return {}; } finally{ clearTimeout(tm); }
 }
 
 function planSession(counts){
   const size=Math.min(STUDY.session_size, STUDY.pairs.length);
-  const groups=[...new Set(STUDY.pairs.map(p=>p.group||"g"))];
-  const cap=Math.ceil(size/groups.length);
+  const groups=shuffle([...new Set(STUDY.pairs.map(p=>p.group||"g"))]);
   const order=shuffle(STUDY.pairs.slice()).sort((a,b)=>(counts[a.id]||0)-(counts[b.id]||0));
-  const chosen=[], usedScene=new Set(), perGroup={};
-  for(const pass of [0,1]) for(const p of order){
-    if(chosen.length>=size) break;
-    if(chosen.includes(p)) continue;
-    const g=p.group||"g";
-    if(pass===0 && (usedScene.has(p.scene) || (perGroup[g]||0)>=cap)) continue;
-    chosen.push(p); usedScene.add(p.scene); perGroup[g]=(perGroup[g]||0)+1;
+  const chosen=[], usedScene=new Set(), perGroup=new Map(groups.map(g=>[g,0]));
+  while(chosen.length<size){
+    const unseen=order.filter(p=>!usedScene.has(p.scene));
+    const available=unseen.length?unseen:order.filter(p=>!chosen.includes(p));
+    const minCount=Math.min(...available.map(p=>perGroup.get(p.group||"g")));
+    const candidates=available.filter(p=>perGroup.get(p.group||"g")===minCount);
+    const slots=new Map(groups.map(g=>[g,available.filter(p=>p.group===g).length]));
+    candidates.sort((a,b)=>slots.get(a.group)-slots.get(b.group));
+    const p=candidates[0];
+    chosen.push(p); usedScene.add(p.scene);
+    const g=p.group||"g"; perGroup.set(g,perGroup.get(g)+1);
   }
   const screens=shuffle(chosen).map(p=>{ const sw=Math.random()<.5; return {kind:"real",pair:p.id,scene:p.scene,group:p.group||"",left:sw?p.y:p.x,right:sw?p.x:p.y}; });
-  for(let k=0;k<(STUDY.checks||0);k++){
-    const p=STUDY.pairs[rnd(STUDY.pairs.length)], v=Math.random()<.5?p.x:p.y;
-    const ok=[]; for(let pos=1;pos<=screens.length;pos++){ const a=screens[pos-1], b=screens[pos]; if(a.scene!==p.scene && (!b||b.scene!==p.scene)) ok.push(pos); }
-    const pos=ok.length?ok[rnd(ok.length)]:screens.length;
-    screens.splice(pos, 0, {kind:"check",pair:"check:"+p.id,scene:p.scene,group:"",left:v,right:v});
-  }
-  return {id:uid+"_"+Date.now().toString(36), version:STUDY.version, screens, i:0, t0:Date.now(), done:false};
+  return {id:uid+"_"+Date.now().toString(36), version:STUDY.version, screens, answers:[], qa:new URLSearchParams(location.search).get("qa")==="1", i:0, t0:Date.now(), done:false};
 }
 
 function header(){
@@ -227,7 +234,7 @@ function render(){
 }
 
 function renderIntro(){
-  const resumable=S&&!S.done&&S.i>0;
+  const resumable=S&&!S.done;
   const cb=el("input",{type:"checkbox"});
   const go=el("button",{class:"primary",disabled:true,onclick:async()=>{ go.disabled=true; if(!S||S.done){ S=planSession(await fetchCounts()); saveS(); } view="how"; render(); }},t("start"));
   cb.addEventListener("change",()=>go.disabled=!cb.checked);
@@ -248,13 +255,18 @@ function renderScreen(){
   const act=STUDY.actions[scene.action]||{en:scene.action,zh:scene.action};
   const st=sc._st||(sc._st={ans:QKEYS.map(()=>null),seen:{A:false,B:false},t0:Date.now()});
   app.append(el("div",{class:"card task"},
-    el("div",null, el("p",{class:"lbl"},t("startframe")), el("img",{src:scene.frame,alt:""})),
+    el("div",null, el("p",{class:"lbl"},t("startframe")), el("img",{src:"clips-202612/"+scene.frame.split("/").pop(),alt:""})),
     el("div",null, el("p",{class:"lbl"},t("action")), el("p",{class:"action"},act[lang]),
-      el("p",{class:"lbl"},t("scene")), el("p",{class:"prompt"},scene.prompt[lang]||scene.prompt.en))));
-  const mk=(side,id)=>{ const v=el("video",{src:"media/"+id+".mp4",muted:true,playsinline:true,preload:"auto"}); v.muted=true;
+      el("p",{class:"lbl"},t("criteria")),
+      ...t("q").map((q,i)=>el("p",{class:"rubric"},el("b",null,q[0])," · ",t("rubric")[i])),
+      scene.focus ? el("p",{class:"lbl"},t("focus")) : null,
+      scene.focus ? el("p",{class:"action"},scene.focus[lang]||scene.focus.en) : null,
+      scene.focus ? el("details",null,el("summary",null,t("details")),el("p",{class:"prompt"},scene.prompt[lang]||scene.prompt.en)) :
+        el("div",null,el("p",{class:"lbl"},t("scene")),el("p",{class:"prompt"},scene.prompt[lang]||scene.prompt.en)))));
+  const mk=(side,id)=>{ const v=el("video",{src:"clips-202612/"+id+".mp4",muted:true,playsinline:true,preload:"auto"}); v.muted=true;
     const seen=el("span",{class:"seen"},t("watched")); seen.style.display=st.seen[side]?"":"none";
     // "ended" is not always fired (e.g. autoplay in a background tab), so also accept reaching the last frames.
-    const mark=()=>{ if(st.seen[side]) return; st.seen[side]=true; seen.style.display=""; update(); };
+    const mark=()=>{ if(st.seen[side]) return; st.seen[side]=true; seen.style.display=""; saveS(); update(); };
     v.addEventListener("ended",mark);
     v.addEventListener("timeupdate",()=>{ if(v.duration && v.currentTime>=v.duration-0.15) mark(); });
     v.addEventListener("pause",()=>{ if(v.duration && v.currentTime>=v.duration-0.15) mark(); });
@@ -271,7 +283,7 @@ function renderScreen(){
   const qs=el("div",{class:"qs"});
   const keys=["A","S","B"];
   t("q").forEach((q,qi)=>{
-    const btns=keys.map(k=>el("button",{onclick:()=>{ st.ans[qi]=k; btns.forEach((b,bi)=>b.classList.toggle("on",keys[bi]===k)); update(); }},t(k)));
+    const btns=keys.map(k=>el("button",{onclick:()=>{ st.ans[qi]=k; saveS(); btns.forEach((b,bi)=>b.classList.toggle("on",keys[bi]===k)); update(); }},t(k)));
     btns.forEach((b,bi)=>b.classList.toggle("on",st.ans[qi]===keys[bi]));
     qs.append(el("div",{class:"q"}, el("div",{class:"qt"},el("b",null,q[0]),el("span",null,q[1])), el("div",{class:"opts"},btns)));
   });
@@ -293,7 +305,7 @@ function submit(fail){
     kind:sc.kind, pair:sc.pair, scene:sc.scene, group:sc.group, left:sc.left, right:sc.right,
     fail:fail?"video":""};
   QKEYS.forEach((k,qi)=>rec[k]=fail?"":st.ans[qi]);
-  queue.push(rec); sentAll.push(rec); delete sc._st; S.i++; saveQ(); saveS(); flush();
+  S.answers.push(rec); delete sc._st; S.i++; saveS();
   if(S.i>=S.screens.length) return finish();
   render();
 }
@@ -304,18 +316,23 @@ function renderDone(){
   const code=(S&&S.id||uid).slice(-8).toUpperCase();
   card.append(el("p",{class:"muted small"},t("code")+": "+code));
   app.append(card);
-  const offline=()=>{ msg.textContent=t("offline");
-    card.append(el("button",{class:"primary",onclick:()=>{ const mine=sentAll.filter(r=>r.rater===uid); const b=new Blob([JSON.stringify(mine,null,1)],{type:"application/json"}); const a=el("a",{href:URL.createObjectURL(b),download:"answers_"+code+".json"}); document.body.append(a); a.click(); a.remove(); }},t("download"))); };
-  if(!EP){ offline(); return; }
-  flush().then(ok=>{ if(ok&&!queue.length) msg.textContent=t("saved"); else offline(); });
+  if(S.received){msg.textContent=t("saved");return;}
+  const button=el("button",{class:"primary",onclick:()=>render()},lang==="zh"?"重新提交":"Try again");
+  submitCompleted().then(ok=>{
+    if(!card.isConnected)return;
+    msg.textContent=ok?t("saved"):(lang==="zh"?"尚未收到服务器回执。请保持页面打开，联网后会自动重试。":"The server has not confirmed receipt. Keep this page open. It will retry when connected.");
+    if(!ok)card.append(button);
+  });
 }
+function retryPending(){if(S?.done&&!S.received&&view==="done"&&!submitting)render();}
+window.addEventListener("online",retryPending);
+setInterval(retryPending,20000);
 
 document.documentElement.lang=lang==="zh"?"zh-CN":"en";
-fetch("study.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{
+Promise.resolve({"version": "interaction-testset10-20261202-public-v1", "session_size": 10, "checks": 0, "scenes": [{"id": "sc289160cd1d272", "frame": "media/fc289160cd1d272.jpg", "focus": {"en": "The BMX rider and plywood ramp", "zh": "BMX 车手 · 木质跳台"}, "action": "W", "prompt": {"en": "A third-person view from behind at waist height. A rider in a black helmet, white T-shirt and black pants has a small black BMX bicycle with small wheels, pedals and handlebars. A broad low light-plywood kicker ramp has a smooth sloped face and flat lip, much wider than the bicycle. The outdoor concrete skate plaza includes expansion joints, gray ledges, stairs, steel rails, metal handrails, tall green trees and a lamp post. Warm low golden-hour sunlight casts long soft shadows across the pale concrete.", "zh": "画面从腰部高度拍摄车手背后。骑手戴黑色头盔，穿白色 T 恤和黑色短裤，骑一辆黑色小轮 BMX。浅色木质跳台低矮宽阔，坡面平滑，顶缘平坦。室外混凝土滑板广场有伸缩缝、矮台、台阶、栏杆、绿树和灯柱。低角度的暖阳在浅色地面投下长影。"}}, {"id": "s5e4813dfd1cbbf", "frame": "media/f5e4813dfd1cbbf.jpg", "focus": {"en": "The go-kart and foam barriers", "zh": "卡丁车 · 泡沫挡墙块"}, "action": "W", "prompt": {"en": "A third-person view from behind, just above helmet height. A driver in a black-and-red racing suit and glossy black helmet has an open-wheel go-kart with slick black tires, a steering wheel, an engine and an exhaust behind its seat. Large soft vinyl-covered foam blocks in alternating red and white form a wall stacked two blocks high between black tire barriers. The indoor kart arena includes polished gray concrete, faint tire marks, red-and-white curbs, dark steel columns and a warehouse ceiling. Rows of bright ceiling lights reflect on the floor.", "zh": "机位在车手后方，略高于头盔。车手穿红黑赛车服，戴亮黑色头盔，驾驶配有光头胎和方向盘的敞轮卡丁车，发动机和排气管在座位后方。红白相间、包着乙烯基外皮的软泡沫块堆成两层，位于黑色轮胎护栏之间。室内赛场有灰色混凝土地面、淡淡的胎痕、红白路缘和深色钢柱，顶灯倒映在地板上。"}}, {"id": "sf37810461130d3", "frame": "media/ff37810461130d3.jpg", "focus": {"en": "The humanoid robot and foam box", "zh": "人形机器人 · 泡沫跳箱"}, "action": "W", "prompt": {"en": "A third-person view from behind at chest height. A humanoid robot has a white shell, black joints and a rounded white-and-black head. A wide knee-high foam plyometric box has a soft charcoal-gray fabric cover and is much wider than the robot. The bright robotics test hall includes polished gray concrete, faint floor reflections, yellow lines, black tool cabinets, workbenches with monitors, tool carts and metal shelving carts. A camera on a tripod is present by the far wall. Cool daylight enters through tall windows, with green trees visible through the glass.", "zh": "机位在机器人身后，约胸部高度。人形机器人有白色外壳、黑色关节和圆形黑白头部。宽大的齐膝泡沫跳箱包着炭灰色软布。明亮的测试大厅里有灰色抛光地面、黄色标线、工具柜、带显示器的工作台和金属货架车。远墙旁有三脚架摄像机，高窗外可见绿树。"}}, {"id": "s7f4b8f6c04f8fd", "frame": "media/f7f4b8f6c04f8fd.jpg", "focus": {"en": "The inline skater and wooden platform", "zh": "轮滑者 · 木质 fun box"}, "action": "W", "prompt": {"en": "A low third-person view from behind at knee height. A skater wears a black helmet, dark gray T-shirt, olive shorts, black knee pads and black inline skates with small wheels. A wide knee-high plywood fun box has a flat top and dark metal coping along its edges, much wider than the skater. The indoor skatepark occupies a converted warehouse with smooth scuffed concrete, plywood ramps, quarter pipes and railings. Colorful geometric and mountain murals cover the walls. Red steel roof columns and bright industrial lights are visible beneath an exposed ceiling.", "zh": "低机位从膝盖高度拍摄轮滑者背后。轮滑者戴黑色头盔和护膝，穿深灰 T 恤、橄榄色短裤及黑色直排轮鞋。宽阔的齐膝胶合板平台顶部平坦，边沿包有深色金属。室内滑板场由仓库改建，划痕斑驳的混凝土地面上有坡道、弧面和栏杆。墙面绘有彩色壁画，屋顶下能看到红色钢柱和工业灯。"}}, {"id": "sb9b96359774118", "frame": "media/fb9b96359774118.jpg", "focus": {"en": "The parkour runner and padded vault", "zh": "跑酷者 · 泡沫跳马箱"}, "action": "W", "prompt": {"en": "A third-person view from behind at waist height. An athlete wears a gray hoodie, black joggers and black sneakers. A long waist-high foam vault box has smooth blue vinyl covering and is wider than the athlete's shoulders. Blue floor mats with visible seams cover the bright indoor parkour gym. Stacked plywood boxes and wooden platforms are present on the left, with silver scaffold pipes, steel bars and tall blue crash pads on the right. Soft white light enters from the ceiling and high windows.", "zh": "机位在运动员身后，约腰部高度。运动员穿灰色连帽衫、黑色束脚裤和黑色运动鞋。一只齐腰高的长形泡沫跳马箱比肩膀宽，外包光滑的蓝色乙烯基材料。明亮的跑酷馆铺有带接缝的蓝色地垫，左侧有木箱和平台，右侧有脚手架钢管、横杆和高大的蓝色保护垫。白光从顶部和高窗照入。"}}, {"id": "sa03092b01168c0", "frame": "media/fa03092b01168c0.jpg", "focus": {"en": "The remote-controlled crawler and cardboard boxes", "zh": "遥控攀爬车 · 纸箱墙"}, "action": "W", "prompt": {"en": "A very low third-person view from behind near floor level. A red remote-controlled rock crawler has a black roll cage, red coil-over shocks, long-travel suspension and four oversized knobby black tires. Six empty plain brown cardboard boxes form a wall in two rows of three, much wider than the crawler and about twice its height. The sunny living room has glossy hardwood floorboards, a gray sofa with mustard and patterned cushions, a woven rug, potted plants and a wooden cabinet. Warm afternoon sunlight through tall windows casts long shadows and bright floor patches.", "zh": "机位贴近地面，从后方拍摄红色遥控攀爬车。车有黑色防滚架、红色避震弹簧和四个大型越野胎。六个空纸箱每层三个，叠成两层，比车宽，约为车身高度的两倍。阳光照进客厅，木地板上有长影和光斑，周围有灰色沙发、靠垫、地毯、盆栽和木柜。"}}, {"id": "sff891ff1b569b7", "frame": "media/fff891ff1b569b7.jpg", "focus": {"en": "The child’s ride-on car and sofa cushions", "zh": "儿童电动车 · 沙发靠垫堆"}, "action": "W", "prompt": {"en": "A low third-person view from behind at the child's head height. A small child in a blue sweater has a glossy red battery-powered ride-on toy car with plastic wheels, an electric motor and a small steering wheel. A wide heap of sofa cushions and throw pillows has mustard, navy, rust, sage, cream and striped fabrics, wider than the car and about its height. The family living room includes reflective hardwood floorboards, a cream sofa without seat cushions, a patterned rug, toy trucks, blocks, a bookshelf with plush toys and a dresser with a lamp. Soft warm daylight enters through windows.", "zh": "机位在孩子身后，约与头部齐平。穿蓝色毛衣的孩子坐在亮红色电动玩具车中，车有塑料轮子、电机和小方向盘。一堆沙发靠垫和抱枕比车宽，与车差不多高，布面有芥末黄、海军蓝、铁锈红、浅绿、奶油色和条纹。客厅有反光木地板、取下座垫的沙发、花纹地毯、玩具、书架和带台灯的柜子。"}}, {"id": "s17676fa6d9d98c", "frame": "media/f17676fa6d9d98c.jpg", "focus": {"en": "The ride-on mower and bags of leaves", "zh": "骑乘割草机 · 落叶纸袋"}, "action": "W", "prompt": {"en": "A third-person view from behind and slightly above the driver's head height. A driver in an olive sweater has a green ride-on lawn tractor with a yellow seat, steering wheel, engine, hood and wide tires. Three tall brown paper yard-waste bags packed with dry leaves form a row wider than the mower and about as tall as its hood. The autumn backyard includes grass, scattered orange, red and yellow maple leaves, a flower bed, golden-leaved trees, a wooden privacy fence and a wooden deck with railings. Warm low late-afternoon sunlight casts long shadows.", "zh": "机位在驾驶者身后，略高于头顶。穿橄榄色毛衣的驾驶者坐在绿色草坪拖拉机上，车有黄色座椅、方向盘、发动机罩和宽轮胎。三个装满干树叶的棕色纸袋排成一行，比车宽，约与引擎盖齐高。秋日庭院里有草坪、彩色落叶、花坛、树木、木围栏和露台，傍晚斜阳投下长影。"}}, {"id": "sc6164964013851", "frame": "media/fc6164964013851.jpg", "focus": {"en": "The robot dog and beanbag chair", "zh": "机器狗 · 豆袋沙发"}, "action": "W", "prompt": {"en": "A low third-person view from behind at knee height. A compact white quadruped robot dog has black joints, four jointed legs and rubber feet. A large slouchy beanbag chair has soft gray woven-fabric covering and is wider and taller than the robot. The apartment living room includes glossy hardwood floorboards, a cream sofa, a rug, a wooden cabinet and potted plants. A tall book-filled bookshelf, a glowing floor lamp, a framed picture and sheer curtains over a glass door furnish the background. Warm afternoon sunlight forms long bright patches on the floor.", "zh": "机位在机器狗身后，约膝盖高度。白色四足机器狗有黑色关节和橡胶脚掌。灰色软织物包裹的豆袋沙发比机器狗更高、更宽。客厅里有光亮木地板、奶油色沙发、地毯、木柜和盆栽，背景中有书架、落地灯、装框的画和挂着薄纱窗帘的玻璃门。午后阳光在木地板上留下亮斑。"}}, {"id": "s34fad65e83eb39", "frame": "media/f34fad65e83eb39.jpg", "focus": {"en": "The tracked rover and foam blocks", "zh": "履带车 · 泡沫块墙"}, "action": "W", "prompt": {"en": "A very low third-person view from behind near floor level. A compact orange robot rover has two black rubber tracks with tread lugs and a tall black camera mast. Large lightweight foam blocks in pastel pink, blue, yellow, mint and lilac form a wall two rows high, much wider than the rover and about as tall as its mast. The robotics lab includes polished gray concrete with stains and seams, gray drawer workbenches, tool cabinets, an office chair, metal shelving with crates, a red-and-black cable reel, a gray door and storage racks. Cool white overhead lights illuminate the setting.", "zh": "机位贴近地面，从后方拍摄橙色小型机器人。它有两条黑色橡胶履带和一根竖直的黑色摄像机桅杆。粉、蓝、黄、薄荷绿和淡紫色的轻质泡沫块叠成两层，比机器人宽，与桅杆差不多高。实验室里有带接缝和污渍的灰色混凝土地面、工作台、工具柜、办公椅、货架、线盘和灰色门，顶部灯光呈冷白色。"}}], "pairs": [{"id": "pf5f8fc3752f2a2", "scene": "sc289160cd1d272", "x": "vbdada64131a94e", "y": "vf5f8fc3752f2a2", "group": "ga70f7c5b85aae8"}, {"id": "p6501628253a854", "scene": "sc289160cd1d272", "x": "v6501628253a854", "y": "vbdada64131a94e", "group": "g19a12eebdc659d"}, {"id": "pee1ea8da844ce7", "scene": "sc289160cd1d272", "x": "vbdada64131a94e", "y": "vee1ea8da844ce7", "group": "g852ac61ecd4d14"}, {"id": "pea50929e72eb05", "scene": "sc289160cd1d272", "x": "vbdada64131a94e", "y": "vea50929e72eb05", "group": "g1e36d2435a229b"}, {"id": "p4a13dfc1361c53", "scene": "s5e4813dfd1cbbf", "x": "v03787d1b48e552", "y": "v4a13dfc1361c53", "group": "ga70f7c5b85aae8"}, {"id": "pb077c9e6216c69", "scene": "s5e4813dfd1cbbf", "x": "v03787d1b48e552", "y": "vb077c9e6216c69", "group": "g19a12eebdc659d"}, {"id": "p1d9bb2d5731d09", "scene": "s5e4813dfd1cbbf", "x": "v03787d1b48e552", "y": "v1d9bb2d5731d09", "group": "g852ac61ecd4d14"}, {"id": "pf8fb32149270bd", "scene": "s5e4813dfd1cbbf", "x": "v03787d1b48e552", "y": "vf8fb32149270bd", "group": "g1e36d2435a229b"}, {"id": "p4fd13c36e74704", "scene": "sf37810461130d3", "x": "v4fd13c36e74704", "y": "veb5c04d4fb9f13", "group": "ga70f7c5b85aae8"}, {"id": "pd6bf68fc26f559", "scene": "sf37810461130d3", "x": "vd6bf68fc26f559", "y": "veb5c04d4fb9f13", "group": "g19a12eebdc659d"}, {"id": "pfb6940d883cff3", "scene": "sf37810461130d3", "x": "veb5c04d4fb9f13", "y": "vfb6940d883cff3", "group": "g852ac61ecd4d14"}, {"id": "pfb173711f81d9a", "scene": "s7f4b8f6c04f8fd", "x": "v6df720829ca96c", "y": "vfb173711f81d9a", "group": "ga70f7c5b85aae8"}, {"id": "p3a07c80d88eba0", "scene": "s7f4b8f6c04f8fd", "x": "v3a07c80d88eba0", "y": "v6df720829ca96c", "group": "g19a12eebdc659d"}, {"id": "p84ca8efda21c77", "scene": "s7f4b8f6c04f8fd", "x": "v6df720829ca96c", "y": "v84ca8efda21c77", "group": "g852ac61ecd4d14"}, {"id": "p8b62888e0d637d", "scene": "s7f4b8f6c04f8fd", "x": "v6df720829ca96c", "y": "v8b62888e0d637d", "group": "g1e36d2435a229b"}, {"id": "p17b676610e2e0a", "scene": "sb9b96359774118", "x": "v17b676610e2e0a", "y": "va59131c7bcda17", "group": "ga70f7c5b85aae8"}, {"id": "p9f937cc6a63452", "scene": "sb9b96359774118", "x": "v9f937cc6a63452", "y": "va59131c7bcda17", "group": "g19a12eebdc659d"}, {"id": "paa56130984d018", "scene": "sb9b96359774118", "x": "va59131c7bcda17", "y": "vaa56130984d018", "group": "g852ac61ecd4d14"}, {"id": "p095009c725f5de", "scene": "sb9b96359774118", "x": "v095009c725f5de", "y": "va59131c7bcda17", "group": "g1e36d2435a229b"}, {"id": "p69500a20bd9779", "scene": "sa03092b01168c0", "x": "v69500a20bd9779", "y": "vcb8c48e3f7a80e", "group": "ga70f7c5b85aae8"}, {"id": "p43d722d47cbf78", "scene": "sa03092b01168c0", "x": "v43d722d47cbf78", "y": "vcb8c48e3f7a80e", "group": "g19a12eebdc659d"}, {"id": "pea9fc911978d57", "scene": "sa03092b01168c0", "x": "vcb8c48e3f7a80e", "y": "vea9fc911978d57", "group": "g852ac61ecd4d14"}, {"id": "p1adc2992dba6f5", "scene": "sff891ff1b569b7", "x": "v1adc2992dba6f5", "y": "v53079769ac1cdf", "group": "ga70f7c5b85aae8"}, {"id": "p89378d6b281b83", "scene": "sff891ff1b569b7", "x": "v53079769ac1cdf", "y": "v89378d6b281b83", "group": "g19a12eebdc659d"}, {"id": "p81390161d501e1", "scene": "sff891ff1b569b7", "x": "v53079769ac1cdf", "y": "v81390161d501e1", "group": "g852ac61ecd4d14"}, {"id": "p806367ded2c38e", "scene": "s17676fa6d9d98c", "x": "v4fcca3ee2e8736", "y": "v806367ded2c38e", "group": "ga70f7c5b85aae8"}, {"id": "p6828151844ec41", "scene": "s17676fa6d9d98c", "x": "v4fcca3ee2e8736", "y": "v6828151844ec41", "group": "g19a12eebdc659d"}, {"id": "p640715bd9c7cda", "scene": "s17676fa6d9d98c", "x": "v4fcca3ee2e8736", "y": "v640715bd9c7cda", "group": "g852ac61ecd4d14"}, {"id": "p567023a9367175", "scene": "s17676fa6d9d98c", "x": "v4fcca3ee2e8736", "y": "v567023a9367175", "group": "g1e36d2435a229b"}, {"id": "pa0c1d4bfe55e23", "scene": "sc6164964013851", "x": "v3ff32494e4f2f4", "y": "va0c1d4bfe55e23", "group": "ga70f7c5b85aae8"}, {"id": "p9700ae4539cb4b", "scene": "sc6164964013851", "x": "v3ff32494e4f2f4", "y": "v9700ae4539cb4b", "group": "g19a12eebdc659d"}, {"id": "pe46897ca7253b6", "scene": "sc6164964013851", "x": "v3ff32494e4f2f4", "y": "ve46897ca7253b6", "group": "g852ac61ecd4d14"}, {"id": "p69fa68f435768a", "scene": "sc6164964013851", "x": "v3ff32494e4f2f4", "y": "v69fa68f435768a", "group": "g1e36d2435a229b"}, {"id": "pc7b3a480e37b78", "scene": "s34fad65e83eb39", "x": "vc7b3a480e37b78", "y": "ve5075bcd02494c", "group": "ga70f7c5b85aae8"}, {"id": "p5b2dcf5965ace5", "scene": "s34fad65e83eb39", "x": "v5b2dcf5965ace5", "y": "ve5075bcd02494c", "group": "g19a12eebdc659d"}, {"id": "pf9ce22160a1a65", "scene": "s34fad65e83eb39", "x": "ve5075bcd02494c", "y": "vf9ce22160a1a65", "group": "g852ac61ecd4d14"}, {"id": "p85f93269eb3c65", "scene": "s34fad65e83eb39", "x": "v85f93269eb3c65", "y": "ve5075bcd02494c", "group": "g1e36d2435a229b"}], "actions": {"W": {"en": "The subject moves forward along its current heading.", "zh": "主体沿自身当前朝向前进。"}}}).then(j=>{
   STUDY=j;
-  try{ const s=JSON.parse(store.get("vs_session")||"null"); if(s&&s.version===STUDY.version) S=s; }catch(e){}
-  if(S&&S.done) S=null;
-  view="intro"; render(); flush();
+  try{ const s=JSON.parse(store.get("vs_public_v1_session")||"null"); if(s&&s.version===STUDY.version) S=s; }catch(e){}
+  view=S&&S.done?"done":"intro"; render();
 }).catch(()=>{ view="loadfail"; render(); });
 })();
 </script>
