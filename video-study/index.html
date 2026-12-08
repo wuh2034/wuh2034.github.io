@@ -73,7 +73,7 @@ const T = {
   intro_h:"Does the subject reach the object ahead, and does the contact look physically right?",
   intro:[
    "You will compare 20 pairs of short clips, drawn at random from a pool of 300 scenes. It takes about 10 minutes, and you can close the page and continue later in the same browser.",
-   "In every clip the subject gets the same instruction: move forward. There is an object in front of it. For each pair you answer two steps: first, for each clip on its own, does the subject reach the object before the clip ends, and do both react plausibly; then, if both clips make contact, which one shows the more physically plausible interaction."
+   "In every clip the subject gets the same instruction: move forward. There is an object in front of it. For each pair you answer two steps: first, for each clip on its own, does the subject reach the object before the clip ends, and do both react plausibly; then, if both clips make contact, which one shows the more physically plausible interaction; if neither does, which one better carries out the forward motion."
   ],
   privacy:"We do not ask for your name or e-mail. When you finish, your 20 comparisons are sent to the research team with a random session ID. The videos have no sound.",
   consent:"I agree that my anonymous answers are used for research.",
@@ -99,7 +99,9 @@ const T = {
   play:"▶ Play both from the start",
   s2:"Step 2 · Both clips make contact: which interaction is more physically plausible?",
   s2_sub:"Compare the contact and what happens after it.",
-  s2_skip:"Not both clips make contact, so step 2 is skipped.",
+  s2_skip:"Only one clip makes contact, so step 2 is skipped.",
+  s2b:"Step 2 · Neither clip makes contact: which one better carries out “move forward”?",
+  s2b_sub:"Does the subject move steadily toward the object? The closer it gets, the better. Stopping, backing up, jittering in place or sliding over the ground count against it. Ignore image quality.",
   s2_wait:"Answer step 1 for both clips first.",
   A:"A is better", S:"About the same", B:"B is better",
   need_all:"Please finish both steps.",
@@ -121,7 +123,7 @@ const T = {
   intro_h:"主体能否到达前方物体，并和它发生合理的交互？",
   intro:[
    "你将比较 20 对短视频，它们从 300 个场景中随机抽取，大约需要 10 分钟；中途关闭页面后，用同一浏览器打开可以接着答。",
-   "每段视频里，主体都收到同一个指令：向前移动。它的前方有一个物体。每对视频分两步作答：先对每段单独判断，主体在视频结束前有没有碰到物体、碰到后的反应是否合理；如果两段都碰到了，再比较哪段的交互更符合物理规律。"
+   "每段视频里，主体都收到同一个指令：向前移动。它的前方有一个物体。每对视频分两步作答：先对每段单独判断，主体在视频结束前有没有碰到物体、碰到后的反应是否合理；如果两段都碰到了，再比较哪段的交互更符合物理规律；两段都没碰到时，比较哪段更好地执行了向前移动。"
   ],
   privacy:"我们不会询问你的姓名或邮箱。答完后，20 组比较结果会连同随机编号自动提交给研究团队。视频没有声音。",
   consent:"我同意将我的匿名答案用于研究。",
@@ -147,7 +149,9 @@ const T = {
   play:"▶ 两段一起从头播放",
   s2:"第 2 步 · 两段都碰到了：哪段的交互更符合物理规律？",
   s2_sub:"比较接触的过程和接触后的反应。",
-  s2_skip:"不是两段都碰到，第 2 步跳过。",
+  s2_skip:"只有一段碰到了，第 2 步跳过。",
+  s2b:"第 2 步 · 两段都没碰到：哪段更好地执行了「向前移动」？",
+  s2b_sub:"看主体是否持续、平稳地朝物体前进，走得越近越好；停住、倒退、原地抖动、贴着地面滑动都算差。不看画质。",
   s2_wait:"请先完成第 1 步（两段都要选）。",
   A:"A 更好", S:"差不多", B:"B 更好",
   need_all:"请完成两步作答。",
@@ -172,6 +176,7 @@ const EP = (window.STUDY_ENDPOINT||"").trim();
 const app = document.getElementById("app");
 const el = (tag, attrs, ...kids) => { const n=document.createElement(tag); if(attrs) for(const [k,v] of Object.entries(attrs)){ if(k==="class") n.className=v; else if(k==="html") n.innerHTML=v; else if(k.startsWith("on")) n.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) n.setAttribute(k,v===true?"":v); } for(const c of kids.flat()) if(c!=null) n.append(c.nodeType?c:document.createTextNode(String(c))); return n; };
 const rnd = n => Math.floor(Math.random()*n);
+const hit = x => x==="ok"||x==="bad";
 const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
 const uid = store.get("vs_uid") || (()=>{const u="r"+Math.random().toString(36).slice(2,12); store.set("vs_uid",u); return u;})();
 
@@ -262,7 +267,7 @@ function renderScreen(){
   const sc=S.screens[S.i]; if(!sc){ return finish(); }
   const scene=STUDY.scenes.find(s=>s.id===sc.scene);
   const subj=scene.subj[lang]||scene.subj.en, obj=scene.obj[lang]||scene.obj.en;
-  const st=sc._st||(sc._st={c:{A:null,B:null},inter:null,w:{A:0,B:0},t0:Date.now()});
+  const st=sc._st||(sc._st={c:{A:null,B:null},inter:null,appr:null,w:{A:0,B:0},t0:Date.now()});
   if(!st.w) st.w={A:0,B:0};
 
   app.append(el("div",{class:"card task"},
@@ -289,24 +294,26 @@ function renderScreen(){
   A.v.addEventListener("canplaythrough",tryStart); B.v.addEventListener("canplaythrough",tryStart); setTimeout(tryStart,50);
 
   const ikeys=["A","S","B"];
-  const ibtns=ikeys.map(k=>el("button",{onclick:()=>{ st.inter=k; update(); }},t(k)));
+  const ibtns=ikeys.map(k=>el("button",{onclick:()=>{ if(mode()==="both") st.inter=k; else st.appr=k; update(); }},t(k)));
   const note=el("p",{class:"note"});
   const opts=el("div",{class:"opts"},ibtns);
-  const s2=el("div",{class:"card"}, el("p",{class:"step"},t("s2"),el("br"),el("span",null,t("s2_sub"))), opts, note);
+  const s2t=el("span"), s2s=el("span");
+  const s2=el("div",{class:"card"}, el("p",{class:"step"},s2t,el("br"),s2s), opts, note);
   const hint=el("span",{class:"hint"});
   const nextBtn=el("button",{class:"primary",onclick:()=>submit(false)}, S.i===S.screens.length-1?t("finish"):t("next"));
   const broken=el("a",{class:"linkbtn",onclick:()=>{ if(confirm(t("broken_confirm"))) submit(true); }},t("broken"));
   app.append(s2, el("div",{class:"next"},broken,el("span",null,hint," ",nextBtn)));
 
-  // Step 2 is asked only when both clips make contact (plausible or not).
-  const hit=x=>x==="ok"||x==="bad";
-  function mode(){ const {A:a,B:b}=st.c; return (!a||!b)?"wait":(hit(a)&&hit(b))?"both":"skip"; }
+  // Step 2: both clips touch -> compare the interaction; neither touches -> compare the forward motion;
+  // only one touches -> skipped (step 1 already separates them).
+  function mode(){ const {A:a,B:b}=st.c; return (!a||!b)?"wait":(hit(a)&&hit(b))?"both":(!hit(a)&&!hit(b))?"approach":"skip"; }
   function update(){
-    const m=mode();
-    ibtns.forEach((b,bi)=>{ b.disabled=m!=="both"; b.classList.toggle("on",m==="both"&&st.inter===ikeys[bi]); });
+    const m=mode(), cur=m==="both"?st.inter:m==="approach"?st.appr:null;
+    s2t.textContent=t(m==="approach"?"s2b":"s2"); s2s.textContent=t(m==="approach"?"s2b_sub":"s2_sub");
+    ibtns.forEach((b,bi)=>{ b.disabled=!(m==="both"||m==="approach"); b.classList.toggle("on",cur===ikeys[bi]); });
     opts.style.display=m==="skip"?"none":"";
     note.textContent=m==="wait"?t("s2_wait"):m==="skip"?t("s2_skip"):"";
-    const ok=m==="skip"||(m==="both"&&st.inter!=null);
+    const ok=m==="skip"||(cur!=null);
     nextBtn.disabled=!ok;
     hint.textContent=ok?"":t("need_all");
     saveS();
@@ -317,10 +324,10 @@ function renderScreen(){
 
 function submit(fail){
   const sc=S.screens[S.i], st=sc._st;
-  const both=(st.c.A==="ok"||st.c.A==="bad")&&(st.c.B==="ok"||st.c.B==="bad");
+  const both=hit(st.c.A)&&hit(st.c.B), neither=!!(st.c.A&&st.c.B)&&!hit(st.c.A)&&!hit(st.c.B);
   const rec={id:S.id+"_"+S.i, rater:uid, session:S.id, version:S.version, qv:QV, t:new Date().toISOString(), ms:Date.now()-st.t0, lang,
     kind:sc.kind, pair:sc.pair, scene:sc.scene, group:sc.group, left:sc.left, right:sc.right,
-    outcomeA:fail?"":st.c.A, outcomeB:fail?"":st.c.B, interaction:fail?"":(both?st.inter:"skip"),
+    outcomeA:fail?"":st.c.A, outcomeB:fail?"":st.c.B, interaction:fail?"":(both?st.inter:"skip"), approach:fail?"":(neither?st.appr:""),
     watchA:Math.round(st.w.A*1000), watchB:Math.round(st.w.B*1000),
     fail:fail?"video":""};
   S.answers.push(rec); delete sc._st; S.i++; saveS();
