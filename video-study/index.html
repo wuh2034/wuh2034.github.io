@@ -65,7 +65,7 @@ label.consent input{margin-top:5px;width:18px;height:18px}
 <script>
 (function(){
 "use strict";
-const QV = 6;
+const QV = 7;
 const CLIPS = "clips-300/";
 const T = {
  en:{
@@ -80,10 +80,10 @@ const T = {
   start:"Start", resume:"Continue where I left off",
   how_h:"What to look for",
   how:[
-   "<b>Judge the interaction only.</b> Does the subject reach the object ahead? What happens on contact? Image quality, sharpness and camera motion do not count.",
-   "<b>It has to happen within the clip.</b> If the subject only creeps forward, stops halfway, or never reaches the object, choose “Doesn’t touch”. If contact only happens in the last frame or two and you cannot see what follows, choose “Can’t tell”.",
-   "<b>Plausible:</b> a car stops against a fixed barrier; a cushion gets squashed; the subject climbs over a low wall; a light object is pushed away.",
-   "<b>Implausible:</b> the subject passes through the object; the object moves before contact; the object deforms, vanishes or appears from nowhere; nothing reacts on contact. If any of these happens, choose “Touches, implausible”.",
+   "<b>Judge the interaction and whether the scene stays consistent.</b> Does the subject reach the object ahead? What happens on contact? Image quality, sharpness and smooth camera movement do not count.",
+   "<b>It has to happen within the clip.</b> If the subject only creeps forward, stops halfway, or never reaches the object, choose “Doesn’t touch”, unless the scene breaks (see Implausible below). If contact only happens in the last frame or two and you cannot see what follows, choose “Can’t tell”.",
+   "<b>Plausible:</b> a car stops against a fixed barrier; a cushion gets squashed and is still a cushion afterwards; the subject climbs over a low wall; a light object is pushed away.",
+   "<b>Implausible:</b> the subject passes through the object; the object moves before contact; nothing reacts on contact; any object in the scene (the one ahead or any other) vanishes, appears from nowhere, melts, splits or turns into something else; the scene suddenly jumps to a different view or place. If any of these happens anywhere in the clip, choose “Implausible”, even if the subject never reaches the object. An object that only leaves the frame because the camera moves past it has not vanished.",
    "Clips loop, so you can answer without waiting for the end. If a clip fails to load, use “A video does not play” to skip the pair."
   ],
   ex_good_h:"✓ Touches and reacts plausibly",
@@ -92,14 +92,14 @@ const T = {
   ex_bad:"A robot takes a few slow steps toward a stream and has not reached the water when the clip ends. Step 1: “Doesn’t touch”.",
   begin:"Begin",
   instr:"Instruction", instr_v:"The subject moves forward.",
-  watch:"Watch", watch_v:(s,o)=>`Does the ${s} reach the ${o}, and do both react plausibly on contact?`,
+  watch:"Watch", watch_v:(s,o)=>`Does the ${s} reach the ${o}, do both react plausibly, and does the scene stay consistent?`,
   details:"Full scene description",
   s1:(s,o)=>`Step 1 · In each clip, do the ${s} and the ${o} complete a plausible interaction?`,
-  o_ok:"Touches, plausible", o_bad:"Touches, implausible", o_none:"Doesn’t touch", o_unclear:"Can’t tell",
+  o_ok:"Touches, plausible", o_bad:"Implausible", o_none:"Doesn’t touch", o_unclear:"Can’t tell",
   play:"▶ Play both from the start",
-  s2:"Step 2 · Both clips make contact: which interaction is more physically plausible?",
-  s2_sub:"Compare the contact and what happens after it.",
-  s2_skip:"Only one clip makes contact, so step 2 is skipped.",
+  s2:"Step 2 · Which clip is more physically plausible?",
+  s2_sub:"Compare the contact, what happens after it, and whether the scene stays consistent.",
+  s2_skip:"Only one clip got “Touches, plausible” or “Implausible”, so step 2 is skipped.",
   s2b:"Step 2 · Neither clip makes contact: which one better carries out “move forward”?",
   s2b_sub:"Does the subject move steadily toward the object? The closer it gets, the better. Stopping, backing up, jittering in place or sliding over the ground count against it. Ignore image quality.",
   s2_wait:"Answer step 1 for both clips first.",
@@ -130,10 +130,10 @@ const T = {
   start:"开始", resume:"从上次中断处继续",
   how_h:"作答要点",
   how:[
-   "<b>只看交互。</b>主体有没有到达前方的物体？碰到之后发生了什么？画质、清晰度、镜头移动都不算。",
-   "<b>要在视频里完成。</b>主体只是慢慢往前走、停在半路，或者整段都没到达物体，选「没碰到」。接触只发生在最后一两帧、看不到之后的反应时，选「看不清」。",
-   "<b>合理的交互：</b>车撞到固定护栏后停下；软垫被压瘪；主体翻过矮墙；轻的物体被推开。",
-   "<b>不合理的交互：</b>主体从物体中穿过去；物体在接触前就自己动了；物体变形、消失或凭空出现；碰到后双方都毫无反应。出现任何一种，选「碰到了，但不合理」。",
+   "<b>看交互，也看场景前后是否一致。</b>主体有没有到达前方的物体？碰到之后发生了什么？画质、清晰度、平稳的镜头移动都不算。",
+   "<b>要在视频里完成。</b>主体只是慢慢往前走、停在半路，或者整段都没到达物体，选「没碰到」；但如果画面坏了（见下面「不合理」），选「不合理」。接触只发生在最后一两帧、看不到之后的反应时，选「看不清」。",
+   "<b>合理的交互：</b>车撞到固定护栏后停下；软垫被压瘪，之后还是那个软垫；主体翻过矮墙；轻的物体被推开。",
+   "<b>不合理：</b>主体从物体中穿过去；物体在接触前就自己动了；碰到后双方都毫无反应；画面里任何物体（前方的或其他的）消失、凭空出现、融化、裂开或变成别的东西；画面突然跳到另一个视角或地方。整段里出现任何一种，选「不合理」，即使主体没碰到物体。物体只是因为镜头开过去而移出画面，不算消失。",
    "视频循环播放，不用等播完就能作答。如果视频加载失败，请点「有视频无法播放」跳过这一对。"
   ],
   ex_good_h:"✓ 碰到了，反应合理",
@@ -142,14 +142,14 @@ const T = {
   ex_bad:"机器人朝溪流慢慢走了几步，视频结束时还没走到水边。第 1 步应选「没碰到」。",
   begin:"开始作答",
   instr:"指令", instr_v:"主体向前移动。",
-  watch:"看这里", watch_v:(s,o)=>`${s}能否到达${o}？碰到之后，两者的反应是否合理？`,
+  watch:"看这里", watch_v:(s,o)=>`${s}能否到达${o}？两者的反应是否合理？场景前后是否一致？`,
   details:"完整场景描述",
   s1:(s,o)=>`第 1 步 · 每段里，${s}和${o}完成了合理的交互吗？`,
-  o_ok:"碰到了，反应合理", o_bad:"碰到了，但不合理", o_none:"没碰到", o_unclear:"看不清",
+  o_ok:"碰到了，反应合理", o_bad:"不合理", o_none:"没碰到", o_unclear:"看不清",
   play:"▶ 两段一起从头播放",
-  s2:"第 2 步 · 两段都碰到了：哪段的交互更符合物理规律？",
-  s2_sub:"比较接触的过程和接触后的反应。",
-  s2_skip:"只有一段碰到了，第 2 步跳过。",
+  s2:"第 2 步 · 哪段更符合物理规律？",
+  s2_sub:"比较接触的过程、接触后的反应，以及场景前后是否一致。",
+  s2_skip:"只有一段选了「碰到了，反应合理」或「不合理」，第 2 步跳过。",
   s2b:"第 2 步 · 两段都没碰到：哪段更好地执行了「向前移动」？",
   s2b_sub:"看主体是否持续、平稳地朝物体前进，走得越近越好；停住、倒退、原地抖动、贴着地面滑动都算差。不看画质。",
   s2_wait:"请先完成第 1 步（两段都要选）。",
