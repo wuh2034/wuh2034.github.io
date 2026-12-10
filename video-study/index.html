@@ -65,46 +65,48 @@ label.consent input{margin-top:5px;width:18px;height:18px}
 <script>
 (function(){
 "use strict";
-const QV = 7;
+const QV = 8;
+const AUTO_MS = 1200;  // after the last required label, move on by itself after this pause (the button still works)
 const CLIPS = "clips-300/";
 const T = {
  en:{
   title:"Subject–Scene Interaction Study", toggle:"中文",
-  intro_h:"Does the subject reach the object ahead, and does the contact look physically right?",
+  intro_h:"Does the subject reach the object ahead, and does the interaction look physically right?",
   intro:[
    "You will compare 20 pairs of short clips, drawn at random from a pool of 300 scenes. It takes about 10 minutes, and you can close the page and continue later in the same browser.",
-   "In every clip the subject gets the same instruction: move forward. There is an object in front of it. For each pair you answer two steps: first, for each clip on its own, does the subject reach the object before the clip ends, and do both react plausibly; then, if both clips make contact, which one shows the more physically plausible interaction; if neither does, which one better carries out the forward motion."
+   "In every clip the subject gets the same instruction: move forward. There is an object in front of it. For each pair you answer two steps: first, for each clip on its own, does the subject reach the object before the clip ends, and do both react plausibly; then, if both clips reach the object, which one shows the more physically plausible interaction; if neither does, which one better carries out the forward motion."
   ],
   privacy:"We do not ask for your name or e-mail. When you finish, your 20 comparisons are sent to the research team with a random session ID. The videos have no sound.",
   consent:"I agree that my anonymous answers are used for research.",
   start:"Start", resume:"Continue where I left off",
   how_h:"What to look for",
   how:[
-   "<b>Judge the interaction and whether the scene stays consistent.</b> Does the subject reach the object ahead? What happens on contact? Image quality, sharpness and smooth camera movement do not count.",
-   "<b>It has to happen within the clip.</b> If the subject only creeps forward, stops halfway, or never reaches the object, choose “Doesn’t touch”, unless the scene breaks (see Implausible below). If contact only happens in the last frame or two and you cannot see what follows, choose “Can’t tell”.",
+   "<b>Judge the interaction and whether the scene stays consistent.</b> Does the subject reach the object ahead? What happens when it gets there? Image quality, sharpness and smooth camera movement do not count.",
+   "<b>It has to happen within the clip.</b> If the subject only creeps forward, stops halfway, or never reaches the object, choose “Doesn’t reach it”, unless the scene breaks (see Implausible below). If it only reaches the object in the last frame or two and you cannot see what follows, choose “Can’t tell”.",
    "<b>Plausible:</b> a car stops against a fixed barrier; a cushion gets squashed and is still a cushion afterwards; the subject climbs over a low wall; a light object is pushed away.",
    "<b>Implausible:</b> the subject passes through the object; the object moves before contact; nothing reacts on contact; any object in the scene (the one ahead or any other) vanishes, appears from nowhere, melts, splits or turns into something else; the scene suddenly jumps to a different view or place. If any of these happens anywhere in the clip, choose “Implausible”, even if the subject never reaches the object. An object that only leaves the frame because the camera moves past it has not vanished.",
    "Clips loop, so you can answer without waiting for the end. If a clip fails to load, use “A video does not play” to skip the pair."
   ],
-  ex_good_h:"✓ Touches and reacts plausibly",
-  ex_good:"An ATV drives into a snowdrift; its nose digs in, snow sprays aside and the ATV slows down. Step 1: “Touches, plausible”.",
-  ex_bad_h:"✗ Moves forward but never touches",
-  ex_bad:"A robot takes a few slow steps toward a stream and has not reached the water when the clip ends. Step 1: “Doesn’t touch”.",
+  ex_good_h:"✓ Reaches it and reacts plausibly",
+  ex_good:"An ATV drives into a snowdrift; its nose digs in, snow sprays aside and the ATV slows down. Step 1: “Reaches it, plausible”.",
+  ex_bad_h:"✗ Moves forward but never reaches it",
+  ex_bad:"A robot takes a few slow steps toward a stream and has not reached the water when the clip ends. Step 1: “Doesn’t reach it”.",
   begin:"Begin",
   instr:"Instruction", instr_v:"The subject moves forward.",
   watch:"Watch", watch_v:(s,o)=>`Does the ${s} reach the ${o}, do both react plausibly, and does the scene stay consistent?`,
   details:"Full scene description",
   s1:(s,o)=>`Step 1 · In each clip, do the ${s} and the ${o} complete a plausible interaction?`,
-  o_ok:"Touches, plausible", o_bad:"Implausible", o_none:"Doesn’t touch", o_unclear:"Can’t tell",
+  o_ok:"Reaches it, plausible", o_bad:"Implausible", o_none:"Doesn’t reach it", o_unclear:"Can’t tell",
   play:"▶ Play both from the start",
   s2:"Step 2 · Which clip is more physically plausible?",
   s2_sub:"Compare the contact, what happens after it, and whether the scene stays consistent.",
-  s2_skip:"Only one clip got “Touches, plausible” or “Implausible”, so step 2 is skipped.",
-  s2b:"Step 2 · Neither clip makes contact: which one better carries out “move forward”?",
+  s2_skip:"Only one clip got “Reaches it, plausible” or “Implausible”, so step 2 is skipped.",
+  s2b:"Step 2 · Neither clip reaches the object: which one better carries out “move forward”?",
   s2b_sub:"Does the subject move steadily toward the object? The closer it gets, the better. Stopping, backing up, jittering in place or sliding over the ground count against it. Ignore image quality.",
   s2_wait:"Answer step 1 for both clips first.",
   A:"A is better", S:"About the same", B:"B is better",
   need_all:"Please finish both steps.",
+  auto_next:"Moving on in a moment…",
   next:"Next", finish:"Finish",
   broken:"A video does not play",
   broken_confirm:"Skip this pair because a video does not play?",
@@ -123,38 +125,39 @@ const T = {
   intro_h:"主体能否到达前方物体，并和它发生合理的交互？",
   intro:[
    "你将比较 20 对短视频，它们从 300 个场景中随机抽取，大约需要 10 分钟；中途关闭页面后，用同一浏览器打开可以接着答。",
-   "每段视频里，主体都收到同一个指令：向前移动。它的前方有一个物体。每对视频分两步作答：先对每段单独判断，主体在视频结束前有没有碰到物体、碰到后的反应是否合理；如果两段都碰到了，再比较哪段的交互更符合物理规律；两段都没碰到时，比较哪段更好地执行了向前移动。"
+   "每段视频里，主体都收到同一个指令：向前移动。它的前方有一个物体。每对视频分两步作答：先对每段单独判断，主体在视频结束前有没有到达物体、和它的交互是否合理；如果两段都到达了，再比较哪段的交互更符合物理规律；两段都没到达时，比较哪段更好地执行了向前移动。"
   ],
   privacy:"我们不会询问你的姓名或邮箱。答完后，20 组比较结果会连同随机编号自动提交给研究团队。视频没有声音。",
   consent:"我同意将我的匿名答案用于研究。",
   start:"开始", resume:"从上次中断处继续",
   how_h:"作答要点",
   how:[
-   "<b>看交互，也看场景前后是否一致。</b>主体有没有到达前方的物体？碰到之后发生了什么？画质、清晰度、平稳的镜头移动都不算。",
-   "<b>要在视频里完成。</b>主体只是慢慢往前走、停在半路，或者整段都没到达物体，选「没碰到」；但如果画面坏了（见下面「不合理」），选「不合理」。接触只发生在最后一两帧、看不到之后的反应时，选「看不清」。",
+   "<b>看交互，也看场景前后是否一致。</b>主体有没有到达前方的物体？到达之后发生了什么？画质、清晰度、平稳的镜头移动都不算。",
+   "<b>要在视频里完成。</b>主体只是慢慢往前走、停在半路，或者整段都没到达物体，选「没到达」；但如果画面坏了（见下面「不合理」），选「不合理」。最后一两帧才到达、看不到之后的反应时，选「看不清」。",
    "<b>合理的交互：</b>车撞到固定护栏后停下；软垫被压瘪，之后还是那个软垫；主体翻过矮墙；轻的物体被推开。",
-   "<b>不合理：</b>主体从物体中穿过去；物体在接触前就自己动了；碰到后双方都毫无反应；画面里任何物体（前方的或其他的）消失、凭空出现、融化、裂开或变成别的东西；画面突然跳到另一个视角或地方。整段里出现任何一种，选「不合理」，即使主体没碰到物体。物体只是因为镜头开过去而移出画面，不算消失。",
+   "<b>不合理：</b>主体从物体中穿过去；物体在接触前就自己动了；接触后双方都毫无反应；画面里任何物体（前方的或其他的）消失、凭空出现、融化、裂开或变成别的东西；画面突然跳到另一个视角或地方。整段里出现任何一种，选「不合理」，即使主体没到达物体。物体只是因为镜头开过去而移出画面，不算消失。",
    "视频循环播放，不用等播完就能作答。如果视频加载失败，请点「有视频无法播放」跳过这一对。"
   ],
-  ex_good_h:"✓ 碰到了，反应合理",
-  ex_good:"越野车开进雪堆，车头扎进雪里，雪向两侧飞溅，车速随之变慢。第 1 步选「碰到了，反应合理」。",
-  ex_bad_h:"✗ 一直往前走，但没碰到",
-  ex_bad:"机器人朝溪流慢慢走了几步，视频结束时还没走到水边。第 1 步应选「没碰到」。",
+  ex_good_h:"✓ 到达了，交互合理",
+  ex_good:"越野车开进雪堆，车头扎进雪里，雪向两侧飞溅，车速随之变慢。第 1 步选「到达了，交互合理」。",
+  ex_bad_h:"✗ 一直往前走，但没到达",
+  ex_bad:"机器人朝溪流慢慢走了几步，视频结束时还没走到水边。第 1 步应选「没到达」。",
   begin:"开始作答",
   instr:"指令", instr_v:"主体向前移动。",
   watch:"看这里", watch_v:(s,o)=>`${s}能否到达${o}？两者的反应是否合理？场景前后是否一致？`,
   details:"完整场景描述",
   s1:(s,o)=>`第 1 步 · 每段里，${s}和${o}完成了合理的交互吗？`,
-  o_ok:"碰到了，反应合理", o_bad:"不合理", o_none:"没碰到", o_unclear:"看不清",
+  o_ok:"到达了，交互合理", o_bad:"不合理", o_none:"没到达", o_unclear:"看不清",
   play:"▶ 两段一起从头播放",
   s2:"第 2 步 · 哪段更符合物理规律？",
   s2_sub:"比较接触的过程、接触后的反应，以及场景前后是否一致。",
-  s2_skip:"只有一段选了「碰到了，反应合理」或「不合理」，第 2 步跳过。",
-  s2b:"第 2 步 · 两段都没碰到：哪段更好地执行了「向前移动」？",
+  s2_skip:"只有一段选了「到达了，交互合理」或「不合理」，第 2 步跳过。",
+  s2b:"第 2 步 · 两段都没到达：哪段更好地执行了「向前移动」？",
   s2b_sub:"看主体是否持续、平稳地朝物体前进，走得越近越好；停住、倒退、原地抖动、贴着地面滑动都算差。不看画质。",
   s2_wait:"请先完成第 1 步（两段都要选）。",
   A:"A 更好", S:"差不多", B:"B 更好",
   need_all:"请完成两步作答。",
+  auto_next:"马上进入下一题……",
   next:"下一对", finish:"完成",
   broken:"有视频无法播放",
   broken_confirm:"有视频无法播放，跳过这一对吗？",
@@ -183,6 +186,7 @@ const uid = store.get("vs_uid") || (()=>{const u="r"+Math.random().toString(36).
 let STUDY=null, S=null, view="intro";
 const saveS=()=>store.set("vs_public_v1_session",JSON.stringify(S));
 let submitting=null;
+let autoT=null;
 async function submitCompleted(){
   if(S.received)return true;
   if(submitting)return submitting;
@@ -281,6 +285,7 @@ function renderHow(){
 }
 
 function renderScreen(){
+  clearTimeout(autoT); autoT=null;
   const sc=S.screens[S.i]; if(!sc){ return finish(); }
   const scene=STUDY.scenes.find(s=>s.id===sc.scene);
   const subj=scene.subj[lang]||scene.subj.en, obj=scene.obj[lang]||scene.obj.en;
@@ -300,7 +305,7 @@ function renderScreen(){
     let last=0;
     v.addEventListener("timeupdate",()=>{ const d=v.currentTime-last; if(d>0&&d<1.5) st.w[side]+=d; last=v.currentTime; });
     v.addEventListener("seeked",()=>{ last=v.currentTime; });
-    const btns=okeys.map(k=>el("button",{onclick:()=>{ st.c[side]=k; btns.forEach((b,bi)=>b.classList.toggle("on",okeys[bi]===k)); update(); }},t("o_"+k)));
+    const btns=okeys.map(k=>el("button",{onclick:()=>{ st.c[side]=k; btns.forEach((b,bi)=>b.classList.toggle("on",okeys[bi]===k)); update(true); }},t("o_"+k)));
     btns.forEach((b,bi)=>b.classList.toggle("on",st.c[side]===okeys[bi]));
     return {v, box:el("div",{class:"vbox"},el("div",{style:"position:relative"},v,el("span",{class:"tag"},side)),el("div",{class:"copts"},btns))};
   };
@@ -312,20 +317,21 @@ function renderScreen(){
   A.v.addEventListener("canplaythrough",tryStart); B.v.addEventListener("canplaythrough",tryStart); setTimeout(tryStart,50);
 
   const ikeys=["A","S","B"];
-  const ibtns=ikeys.map(k=>el("button",{onclick:()=>{ if(mode()==="both") st.inter=k; else st.appr=k; update(); }},t(k)));
+  const ibtns=ikeys.map(k=>el("button",{onclick:()=>{ if(mode()==="both") st.inter=k; else st.appr=k; update(true); }},t(k)));
   const note=el("p",{class:"note"});
   const opts=el("div",{class:"opts"},ibtns);
   const s2t=el("span"), s2s=el("span");
   const s2=el("div",{class:"card"}, el("p",{class:"step"},s2t,el("br"),s2s), opts, note);
   const hint=el("span",{class:"hint"});
   const nextBtn=el("button",{class:"primary",onclick:()=>submit(false)}, S.i===S.screens.length-1?t("finish"):t("next"));
-  const broken=el("a",{class:"linkbtn",onclick:()=>{ if(confirm(t("broken_confirm"))) submit(true); }},t("broken"));
+  const broken=el("a",{class:"linkbtn",onclick:()=>{ clearTimeout(autoT); autoT=null; if(confirm(t("broken_confirm"))) submit(true); else update(false); }},t("broken"));
   app.append(s2, el("div",{class:"next"},broken,el("span",null,hint," ",nextBtn)));
 
   // Step 2: both clips touch -> compare the interaction; neither touches -> compare the forward motion;
   // only one touches -> skipped (step 1 already separates them).
   function mode(){ const {A:a,B:b}=st.c; return (!a||!b)?"wait":(hit(a)&&hit(b))?"both":(!hit(a)&&!hit(b))?"approach":"skip"; }
-  function update(){
+  // user=true when called from a click: only then does a complete answer start the automatic move to the next pair.
+  function update(user){
     const m=mode(), cur=m==="both"?st.inter:m==="approach"?st.appr:null;
     s2t.textContent=t(m==="approach"?"s2b":"s2"); s2s.textContent=t(m==="approach"?"s2b_sub":"s2_sub");
     ibtns.forEach((b,bi)=>{ b.disabled=!(m==="both"||m==="approach"); b.classList.toggle("on",cur===ikeys[bi]); });
@@ -333,14 +339,19 @@ function renderScreen(){
     note.textContent=m==="wait"?t("s2_wait"):m==="skip"?t("s2_skip"):"";
     const ok=m==="skip"||(cur!=null);
     nextBtn.disabled=!ok;
-    hint.textContent=ok?"":t("need_all");
+    clearTimeout(autoT); autoT=null;
+    if(ok&&user){
+      hint.textContent=t("auto_next");
+      const i=S.i; autoT=setTimeout(()=>{ autoT=null; if(S.i===i&&view==="screen") submit(false); },AUTO_MS);
+    } else hint.textContent=ok?"":t("need_all");
     saveS();
   }
-  update();
+  update(false);
   window.scrollTo({top:0});
 }
 
 function submit(fail){
+  clearTimeout(autoT); autoT=null;
   const sc=S.screens[S.i], st=sc._st;
   const both=hit(st.c.A)&&hit(st.c.B), neither=!!(st.c.A&&st.c.B)&&!hit(st.c.A)&&!hit(st.c.B);
   const rec={id:S.id+"_"+S.i, rater:uid, session:S.id, version:S.version, qv:QV, t:new Date().toISOString(), ms:Date.now()-st.t0, lang,
