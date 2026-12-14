@@ -55,7 +55,7 @@ window.exampleClips=Object.fromEntries(["v52ac2b74d0fcc5b", "vf38abe7983cc611"].
 <script>
 (function(){
 "use strict";
-const QV = 13;  // 10: example rollerblader and scooters; 11: example boy and bedsheets (pipeline vs h3_world_o), no intro text, 0.6 s auto-advance; 12: clips start with play() (iPhones load nothing before it), Loading label, tap a clip to play; 13: question 2 is now 'when the moving subject hits the obstacle, which clip is more realistic'
+const QV = 14;  // 10: example rollerblader and scooters; 11: example boy and bedsheets (pipeline vs h3_world_o), no intro text, 0.6 s auto-advance; 12: clips start with play() (iPhones load nothing before it), Loading label, tap a clip to play; 13: question 2 is now 'when the moving subject hits the obstacle, which clip is more realistic'; 14: question 2 is now 'in which clip does the subject react more plausibly to the obstacle'
 const AUTO_MS = 600;  // after the third answer, move on by itself after this pause (the Next button still works)
 const CLIPS = window.CLIPS;
 const QKEYS = ["progress", "interaction", "quality"];
@@ -69,7 +69,7 @@ const T = {
   play:"▶ Play both from the start",
   loading:"Loading…",
   q:["Which subject moves forward further, reaching or passing the object ahead?",
-     "When the moving subject hits the obstacle, which clip is more realistic?",
+     "In which clip does the subject react more plausibly to the obstacle?",
      "Which clip has better visual quality?"],
   A:"A is better", S:"About the same", B:"B is better",
   next:"Next", finish:"Finish",
@@ -94,7 +94,7 @@ const T = {
   play:"▶ 两段一起从头播放",
   loading:"加载中…",
   q:["哪段的主体往前走得更远，到达或越过了前方的物体？",
-     "当运动主体碰到障碍物时，哪段更真实？",
+     "哪段的主体对障碍物做出了更合理的反应？",
      "哪段的画质更好？"],
   A:"A 更好", S:"差不多", B:"B 更好",
   next:"下一题", finish:"完成",
