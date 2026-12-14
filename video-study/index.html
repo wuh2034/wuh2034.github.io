@@ -28,6 +28,7 @@ button.on:disabled{opacity:1;cursor:default}
 .small{font-size:14px}
 .vids{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .vbox{position:relative}
+.vbox .wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:15px;pointer-events:none}
 .vbox .tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.65);color:#fff;font-weight:700;border-radius:6px;padding:2px 10px;font-size:15px;pointer-events:none}
 video{width:100%;aspect-ratio:698/384;background:#000;border-radius:8px;display:block}
 .vctl{margin:12px 0 0}
@@ -54,7 +55,7 @@ window.exampleClips=Object.fromEntries(["v52ac2b74d0fcc5b", "vf38abe7983cc611"].
 <script>
 (function(){
 "use strict";
-const QV = 11;  // 10: example rollerblader and scooters; 11: example boy and bedsheets (pipeline vs h3_world_o), no intro text, 0.6 s auto-advance
+const QV = 12;  // 10: example rollerblader and scooters; 11: example boy and bedsheets (pipeline vs h3_world_o), no intro text, 0.6 s auto-advance; 12: clips start with play() (iPhones load nothing before it), Loading label, tap a clip to play
 const AUTO_MS = 600;  // after the third answer, move on by itself after this pause (the Next button still works)
 const CLIPS = window.CLIPS;
 const QKEYS = ["progress", "interaction", "quality"];
@@ -66,6 +67,7 @@ const T = {
        "They look about the same."],
   start:"Start", resume:"Continue",
   play:"▶ Play both from the start",
+  loading:"Loading…",
   q:["Which subject moves forward further, reaching or passing the object ahead?",
      "Which interaction is more physically plausible?",
      "Which clip has better visual quality?"],
@@ -90,6 +92,7 @@ const T = {
        "两段画质差不多。"],
   start:"开始答题", resume:"继续作答",
   play:"▶ 两段一起从头播放",
+  loading:"加载中…",
   q:["哪段的主体往前走得更远，到达或越过了前方的物体？",
      "哪段的交互更合理？",
      "哪段的画质更好？"],
@@ -210,13 +213,17 @@ function render(){
 function videoPair(left, right, src){
   const mk=(side,id)=>{
     const v=el("video",{muted:true,playsinline:true,loop:true,preload:"auto"}); v.muted=true; v.loop=true;
-    Promise.resolve(src(id)).then(u=>{ v.src=u; });
-    return {v, box:el("div",{class:"vbox"},v,el("span",{class:"tag"},side))};
+    // iPhones load no video data until play() is called (preload is ignored), so each clip plays as soon as it has a
+    // source; both restart together from 0 once both can play. Tapping a clip plays both, for phones that block autoplay.
+    const wait=el("span",{class:"wait"},t("loading"));
+    v.addEventListener("playing",()=>wait.remove());
+    Promise.resolve(src(id)).then(u=>{ v.src=u; v.play().catch(()=>{}); });
+    return {v, box:el("div",{class:"vbox",onclick:()=>playBoth()},v,wait,el("span",{class:"tag"},side))};
   };
   const A=mk("A",left), B=mk("B",right);
   const playBoth=()=>{ for(const x of [A.v,B.v]){ x.pause(); x.currentTime=0; } Promise.all([A.v.play(),B.v.play()]).catch(()=>{}); };
   let started=false; const tryStart=()=>{ if(!started && A.v.readyState>=3 && B.v.readyState>=3){ started=true; playBoth(); } };
-  A.v.addEventListener("canplaythrough",tryStart); B.v.addEventListener("canplaythrough",tryStart); setTimeout(tryStart,50);
+  A.v.addEventListener("canplay",tryStart); B.v.addEventListener("canplay",tryStart); setTimeout(tryStart,50);
   return {A, B, nodes:[el("div",{class:"vids"},A.box,B.box), el("div",{class:"vctl"},el("button",{onclick:playBoth},t("play")))]};
 }
 
