@@ -34,7 +34,6 @@ video{width:100%;aspect-ratio:698/384;background:#000;border-radius:8px;display:
 .vctl{margin:12px 0 0}
 .q{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
 .q>p{margin:0;font-weight:600;flex:1 1 360px}
-.q .why{flex-basis:100%;margin:0;color:var(--muted);font-size:14px}
 .opts{display:flex;gap:6px}
 .opts button{min-width:116px}
 .next{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap}
@@ -42,11 +41,7 @@ a.linkbtn{color:var(--muted);font-size:14px;cursor:pointer;text-decoration:under
 @media (max-width:760px){.vids{grid-template-columns:1fr}.opts{flex:1 1 100%}.opts button{min-width:0;flex:1;padding:8px 4px;font-size:15px}}
 </style>
 <script>
-// Download the first-page example clips right away, while the rest of the page (the question pool) is still arriving.
 window.CLIPS="https://vstudy-cn-yt0a4d.oss-cn-hangzhou.aliyuncs.com/clips-300/";
-window.exampleClips=Object.fromEntries(["v52ac2b74d0fcc5b", "vf38abe7983cc611"].map(id=>[id,fetch(CLIPS+id+".mp4")
-  .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.blob(); })
-  .then(b=>URL.createObjectURL(b), e=>{ console.warn("prefetch",id,e); return CLIPS+id+".mp4"; })]));
 </script>
 </head>
 <body>
@@ -55,17 +50,13 @@ window.exampleClips=Object.fromEntries(["v52ac2b74d0fcc5b", "vf38abe7983cc611"].
 <script>
 (function(){
 "use strict";
-const QV = 16;  // 10: example rollerblader and scooters; 11: example boy and bedsheets (pipeline vs h3_world_o), no intro text, 0.6 s auto-advance; 12: clips start with play() (iPhones load nothing before it), Loading label, tap a clip to play; 13: question 2 is now 'when the moving subject hits the obstacle, which clip is more realistic'; 14: question 2 is now 'in which clip does the subject react more plausibly to the obstacle'; 15: one page per audience (video-study: English, German; video-study-cn: Chinese, English); 16: 30 pairs per session
+const QV = 17;  // 10: example rollerblader and scooters; 11: example boy and bedsheets (pipeline vs h3_world_o), no intro text, 0.6 s auto-advance; 12: clips start with play() (iPhones load nothing before it), Loading label, tap a clip to play; 13: question 2 is now 'when the moving subject hits the obstacle, which clip is more realistic'; 14: question 2 is now 'in which clip does the subject react more plausibly to the obstacle'; 15: one page per audience (video-study: English, German; video-study-cn: Chinese, English); 16: 30 pairs per session; 17: no example page, the first pair shows on opening
 const AUTO_MS = 600;  // after the third answer, move on by itself after this pause (the Next button still works)
 const CLIPS = window.CLIPS;
 const QKEYS = ["progress", "interaction", "quality"];
 const T = {
  en:{
   title:"Video Comparison Study",
-  why:["B reaches the sheets. A doesn't.",
-       "B pushes the sheet aside with his hands. A never touches it.",
-       "They look about the same."],
-  start:"Start", resume:"Continue",
   play:"▶ Play both from the start",
   loading:"Loading…",
   q:["Which subject moves forward further, reaching or passing the object ahead?",
@@ -87,10 +78,6 @@ const T = {
  },
  de:{
   title:"Videovergleich",
-  why:["B erreicht die Bettlaken, A nicht.",
-       "B schiebt das Laken mit den Händen beiseite. A berührt es nie.",
-       "Beide sehen ungefähr gleich aus."],
-  start:"Starten", resume:"Fortsetzen",
   play:"▶ Beide von vorn abspielen",
   loading:"Wird geladen…",
   q:["In welchem Clip kommt die Hauptfigur weiter nach vorn und erreicht oder passiert das Objekt vor ihr?",
@@ -112,10 +99,6 @@ const T = {
  },
  zh:{
   title:"视频对比问卷",
-  why:["B 跑到了床单跟前，A 没跑到。",
-       "B 用手推开了床单，A 没碰到床单。",
-       "两段画质差不多。"],
-  start:"开始答题", resume:"继续作答",
   play:"▶ 两段一起从头播放",
   loading:"加载中…",
   q:["哪段的主体往前走得更远，到达或越过了前方的物体？",
@@ -148,7 +131,7 @@ const rnd = n => Math.floor(Math.random()*n);
 const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
 const uid = store.get("vs_uid") || (()=>{const u="r"+Math.random().toString(36).slice(2,12); store.set("vs_uid",u); return u;})();
 
-let STUDY=null, S=null, view="intro";
+let STUDY=null, S=null, view="screen";
 const saveS=()=>store.set("vs_public_v1_session",JSON.stringify(S));
 let submitting=null;
 let autoT=null;
@@ -169,11 +152,10 @@ async function submitCompleted(){
 }
 
 // Clip prefetch: a <video> given the network URL waits 0.4-0.9 s per pair before both clips play, the same clip as a blob
-// URL starts in ~20 ms. The example clips start downloading from the page head. A session's clips (about 15 MB) are
-// queued as soon as the session is planned, while the example is still on screen, from the current screen on, three at
-// a time, and screens play from blob URLs. A screen whose clip is still downloading waits for that download instead of
+// URL starts in ~20 ms. A session's clips (about 15 MB) are queued as soon as the session is planned, from the current
+// screen on, three at a time, and screens play from blob URLs. A screen whose clip is still downloading waits for that download instead of
 // starting a second one; a clip that was not queued yet or whose download failed plays from its URL.
-const clipP=Object.assign({},window.exampleClips), clipQueue=[]; let clipActive=0;
+const clipP={}, clipQueue=[]; let clipActive=0;
 function prefetchClips(sess){
   for(const sc of sess.screens.slice(sess.i)) for(const id of [sc.left,sc.right]) if(!(id in clipP)&&!clipQueue.includes(id)) clipQueue.push(id);
   pumpClips();
@@ -186,10 +168,8 @@ function pumpClips(){
       .finally(()=>{ clipActive--; pumpClips(); });
   }
 }
-// The next session is planned when the answer counts arrive (the collector takes ~5 s), so its clips download during
-// the example. Start clicked before that uses a session planned without counts at page load, whose first screen is
-// downloaded right away, so the first screen plays at once either way.
-let planned=null, unplanned=null;
+// A new session starts at once with pairs picked without answer counts. When the counts arrive (the Google collector
+// takes ~5 s), the pairs not shown yet are picked again, least-answered first.
 
 async function fetchCounts(){
   if(!EP) return {};
@@ -197,11 +177,12 @@ async function fetchCounts(){
   try{ const r=await fetch(EP,{signal:ac.signal,credentials:"omit"}); const j=await r.json(); return (j&&j.counts)||{}; }catch(e){ return {}; } finally{ clearTimeout(tm); }
 }
 
-function planSession(counts){
-  const size=Math.min(STUDY.session_size, STUDY.pairs.length);
+// Screens shown already (fixed) are kept; the rest of the session is picked around them.
+function planScreens(counts, fixed){
+  const size=Math.min(STUDY.session_size, STUDY.pairs.length)-fixed.length;
   const groups=shuffle([...new Set(STUDY.pairs.map(p=>p.group||"g"))]);
-  const order=shuffle(STUDY.pairs.slice()).sort((a,b)=>(counts[a.id]||0)-(counts[b.id]||0));
-  const chosen=[], usedScene=new Set(), perGroup=new Map(groups.map(g=>[g,0]));
+  const order=shuffle(STUDY.pairs.filter(p=>!fixed.some(sc=>sc.pair===p.id))).sort((a,b)=>(counts[a.id]||0)-(counts[b.id]||0));
+  const chosen=[], usedScene=new Set(fixed.map(sc=>sc.scene)), perGroup=new Map(groups.map(g=>[g,fixed.filter(sc=>(sc.group||"g")===g).length]));
   while(chosen.length<size){
     const unseen=order.filter(p=>!usedScene.has(p.scene));
     const available=unseen.length?unseen:order.filter(p=>!chosen.includes(p));
@@ -213,8 +194,7 @@ function planSession(counts){
     chosen.push(p); usedScene.add(p.scene);
     const g=p.group||"g"; perGroup.set(g,perGroup.get(g)+1);
   }
-  const screens=shuffle(chosen).map(p=>{ const sw=Math.random()<.5; return {kind:"real",pair:p.id,scene:p.scene,group:p.group||"",left:sw?p.y:p.x,right:sw?p.x:p.y}; });
-  return {id:uid+"_"+Date.now().toString(36), version:STUDY.version, screens, answers:[], qa:new URLSearchParams(location.search).get("qa")==="1", i:0, t0:Date.now(), done:false};
+  return fixed.concat(shuffle(chosen).map(p=>{ const sw=Math.random()<.5; return {kind:"real",pair:p.id,scene:p.scene,group:p.group||"",left:sw?p.y:p.x,right:sw?p.x:p.y}; }));
 }
 
 function header(){
@@ -231,7 +211,6 @@ function render(){
   document.title=t("title");
   app.replaceChildren(...header());
   if(view==="loadfail"){ app.append(el("div",{class:"card"},el("p",null,t("load_fail")))); return; }
-  if(view==="intro") return renderIntro();
   if(view==="screen") return renderScreen();
   if(view==="done") return renderDone();
 }
@@ -255,18 +234,6 @@ function videoPair(left, right, src){
 }
 
 const optButtons=(onPick)=>["A","S","B"].map(k=>el("button",{onclick:()=>onPick(k)},t(k)));
-
-function renderIntro(){
-  const resumable=S&&!S.done, ex=STUDY.example;
-  const go=el("button",{class:"primary",onclick:()=>{ S=planned||unplanned; clipQueue.length=0; saveS(); view="screen"; render(); }},t("start"));
-  const pair=videoPair(ex.left, ex.right, id=>clipP[id]||CLIPS+id+".mp4");
-  const rows=QKEYS.map((k,qi)=>{
-    const bs=optButtons(()=>{}); bs.forEach((b,bi)=>{ b.disabled=true; b.classList.toggle("on",["A","S","B"][bi]===ex.answers[k]); });
-    return el("div",{class:"q"},el("p",null,`${qi+1}. ${t("q")[qi]}`),el("div",{class:"opts"},bs),el("p",{class:"why"},t("why")[qi]));
-  });
-  app.append(el("div",{class:"card"}, pair.nodes, rows,
-    el("div",{class:"next"},el("span"),resumable?el("button",{class:"primary",onclick:()=>{view="screen";render();}},t("resume")):go)));
-}
 
 function renderScreen(){
   clearTimeout(autoT); autoT=null;
@@ -340,10 +307,12 @@ Promise.resolve({"version":"h3-pairwise-300-v5","session_size":30,"pairs":[{"id"
   STUDY=j;
   try{ const s=JSON.parse(store.get("vs_public_v1_session")||"null"); if(s&&s.version===STUDY.version) S=s; }catch(e){}
   if(!S){
-    unplanned=planSession({}); prefetchClips({screens:unplanned.screens.slice(0,1), i:0});
-    fetchCounts().then(c=>{ if(S) return; planned=planSession(c); prefetchClips(planned); });
+    S={id:uid+"_"+Date.now().toString(36), version:STUDY.version, screens:planScreens({},[]), answers:[], qa:new URLSearchParams(location.search).get("qa")==="1", i:0, t0:Date.now(), done:false};
+    saveS();
+    const fresh=S;
+    fetchCounts().then(c=>{ if(S!==fresh||S.done) return; S.screens=planScreens(c,S.screens.slice(0,S.i+1)); clipQueue.length=0; saveS(); prefetchClips(S); });
   }
-  view=S&&S.done?"done":"intro"; render();
+  view=S.done?"done":"screen"; render();
 }).catch(()=>{ view="loadfail"; render(); });
 })();
 </script>
